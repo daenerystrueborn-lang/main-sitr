@@ -895,7 +895,7 @@ input.ck[type="checkbox"]:checked::after{
    fading gradient under the shell warms that strip so it blends into the
    page instead of reading as a black band, without creating a hard-edged bar. */
 .nav-shell{
-  background:linear-gradient(180deg,rgb(20,18,12) 0%,rgb(11,10,8) 55%,transparent 100%);
+  background:linear-gradient(180deg,rgb(26,23,16) 0%,rgb(20,18,13) 50%,rgb(15,14,10) 78%,transparent 100%);
 }
 
 .nav-bar{
