@@ -368,8 +368,6 @@ input.ck[type="checkbox"]:checked::after{
 .ach-card,
 .ev-slide,
 .empty,
-.drawer,
-.panel,
 .item-pop,
 .item-sheet,
 .loadout-slot,
@@ -946,9 +944,17 @@ input.ck[type="checkbox"]:checked::after{
 }
 .bell-dot{background:var(--gold2);}
 
-/* The drawer and notification panel share the box material. */
+/* The drawer and notification panel share the box material. They are also
+   `position:fixed` overlays from style.css (.drawer and .panel are taken out
+   of flow on purpose, invisible until .open). Never put them back into the
+   big card-material selector list above: that rule sets `position:relative`,
+   and being the last stylesheet it would win the tie - the invisible drawer
+   and panel then take up real flow space under the nav and push every page
+   down behind a tall black band. Re-asserted here so a future selector-list
+   edit cannot quietly reintroduce that. */
 .drawer,
 .panel{
+  position:fixed;
   background:linear-gradient(180deg,#171512 0%,#0B0A09 100%);
   border-color:rgba(221 174 60 / 20%);
   box-shadow:0 30px 70px -30px #000,inset 0 1px 0 rgb(255 255 255 / 7%);
