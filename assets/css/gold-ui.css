@@ -1,0 +1,1187 @@
+/* ============================================================================
+   GOLD UI LAYER — the "Gold UI Pack" design system, ported onto Astral.
+
+   This is a third stylesheet, loaded AFTER style.css and redesign.css. It
+   follows the same rule the redesign layer follows: it refines the site from
+   the outside. Nothing here is load-bearing for layout or behaviour — delete
+   this file and the site still works, just without the gold-pack look.
+
+   The pack's language, applied to the site's existing class names:
+
+     · one gold gradient (--gold-grad) does all the gold work — buttons,
+       badges, active tabs, rank numbers, names, bars
+     · black gradient = secondary action, white = the rare highlight,
+       outline = quiet gold, ghost = plain
+     · containers share one material: a dark vertical gradient, a gold
+       hairline, and an inset top highlight (the pack's `.box`)
+     · the player detail modal is the pack's profile card — and its glow is
+       gone: no radial gold wash on the banner, no gold fill on the avatar,
+       no glow shadow on the card. Clean dark surfaces, gold only in the
+       lines and the type.
+
+   Tokens keep the site's names where the site already has them and add the
+   pack's where it doesn't, so both layers can coexist.
+   ========================================================================== */
+
+/* ── 1. tokens ──────────────────────────────────────────────────────────── */
+
+:root{
+  /* The pack's gold ramp. --gold-grad is the single gradient every gold
+     surface uses; the flat stops are for text and hairlines. */
+  --gold1:#F7DE86;
+  --gold2:#DDAE3C;
+  --gold3:#B3821C;
+  --gold-edge:#F3D87C;
+  --gold-text:#17110A;
+  --gold-grad:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 52%,var(--gold3) 100%);
+
+  /* The pack's surface ramp, kept in step with the site's warm-black. */
+  --gu-bg:#050505;
+  --gu-panel:#0E0D0B;
+  --gu-panel2:#161412;
+  --gu-line:#2A2620;
+  --gu-line-2:#2E2A22;
+  --gu-ink:#F4EFE4;
+  --gu-muted:#9A9283;
+
+  /* The pack's base type. Outfit is the pack's UI face; Cinzel Decorative
+     is its display face for names. Space Grotesk stays for numerals. */
+  --gu-font:'Outfit','Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gu-display:'Cinzel Decorative','Space Grotesk',serif;
+}
+
+/* ── 2. base & type ─────────────────────────────────────────────────────── */
+
+/* The pack's body: Outfit, on the deep black with a warm lift at the top.
+   The site's own background ramp is kept; only the typeface moves. */
+body{
+  font-family:var(--gu-font);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--gu-font);}
+/* Names and big display numbers get the pack's display face. */
+.pd-name-row h3,
+.profile-name-text,
+.plan-name,
+.mob-head h1,
+.cc-meta h3{
+  font-family:var(--gu-display);
+}
+/* Gold gradient text — the pack's signature. Used for names and prices. */
+.gu-grad,
+.pd-name-row h3,
+.profile-name-text,
+.plan-price,
+.lb-score,
+.stat-pill .value.gold,
+.item-pop-value strong,
+.shop-price .gold,
+.mond-price,
+.ledger-amt,
+.mv-sum b{
+  background:var(--gold-grad);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+/* ── 3. buttons ─────────────────────────────────────────────────────────── */
+/* The pack's button system, mapped onto the site's four variants:
+   primary = gold, secondary = black, gold = gold (strong), ghost = outline.
+   White is added as a utility for the rare highlight. */
+
+.btn{
+  font-weight:700;
+  font-size:14px;
+  line-height:1.2;
+  padding:10px 22px;
+  border-radius:999px;
+  border:1px solid transparent;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  white-space:nowrap;
+  transition:transform .12s,filter .15s,box-shadow .2s,background .2s,border-color .2s;
+}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn:focus-visible{outline:3px solid var(--gold1);outline-offset:3px;}
+.btn[disabled]{opacity:.4;cursor:not-allowed;filter:grayscale(.4);}
+.btn .icon{width:15px;height:15px;}
+
+/* Gold — the main action. */
+.btn-primary,
+.btn-gold{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+  box-shadow:inset 0 -2px 4px rgb(120 80 0 / 35%),0 6px 22px rgb(221 174 60 / 22%);
+}
+.btn-primary:hover,
+.btn-gold:hover{
+  filter:brightness(1.08);
+  box-shadow:inset 0 -2px 4px rgb(120 80 0 / 35%),0 8px 30px rgb(221 174 60 / 40%);
+}
+
+/* Black — the secondary choice. */
+.btn-secondary{
+  background:linear-gradient(180deg,#232120 0%,#0A0A0A 100%);
+  color:var(--gu-ink);
+  border-color:transparent;
+  box-shadow:0 4px 14px rgb(0 0 0 / 60%);
+}
+.btn-secondary:hover{
+  border-color:var(--gold2);
+  color:var(--gold1);
+}
+
+/* Ghost → the pack's outline: quiet gold, gold on hover. */
+.btn-ghost{
+  background:transparent;
+  color:var(--gold1);
+  border-color:var(--gold2);
+}
+.btn-ghost:hover{
+  background:rgba(221 174 60 / 12%);
+  color:var(--gold1);
+}
+
+/* White — the rare highlight (added for the pack's completeness). */
+.btn-white{
+  background:linear-gradient(180deg,#FFFFFF 0%,#D6D3CC 100%);
+  color:#0B0B0B;
+  border-color:transparent;
+  box-shadow:inset 0 -2px 4px rgb(0 0 0 / 15%),0 6px 20px rgb(255 255 255 / 8%);
+}
+.btn-white:hover{filter:brightness(.95);}
+
+.btn-sm{padding:6px 16px;font-size:12.5px;}
+.btn-lg{padding:12px 34px;font-size:16px;}
+/* Square corners, the pack's .sq. */
+.btn.sq{border-radius:12px;}
+.btn-block{width:100%;}
+
+/* ── 4. forms ───────────────────────────────────────────────────────────── */
+
+label{display:block;font-weight:500;font-size:14px;margin-bottom:6px;}
+
+.field input,
+.field select,
+.lb-search,
+.sp-top input,
+input[type="search"],
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+input[type="password"],
+select{
+  font-family:var(--gu-font);
+  width:100%;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid var(--gu-line);
+  background:var(--gu-panel2);
+  color:var(--gu-ink);
+}
+.field input:focus,
+.field select:focus,
+.lb-search:focus,
+input:focus,
+select:focus{
+  outline:none;
+  border-color:var(--gold2);
+  box-shadow:0 0 0 3px rgb(221 174 60 / 18%);
+}
+.field-hint{font-size:13px;color:var(--gu-muted);margin-top:5px;}
+
+/* OTP cells: the pack's tactile inputs. These come after the general input
+   rule so the square cells keep their own padding and numeric face. */
+.otp-row input{
+  width:100%;
+  aspect-ratio:1/1.15;
+  padding:0;
+  text-align:center;
+  font-family:'Space Grotesk',var(--gu-font),sans-serif;
+  font-size:22px;
+  font-weight:800;
+  border-radius:var(--r);
+}
+.otp-row input.is-filled{border-color:var(--gold2);color:var(--gold1);}
+
+/* Range + checkbox, the pack's tactile controls. */
+input.rng{
+  -webkit-appearance:none;appearance:none;
+  height:6px;padding:0;border:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold2) var(--v,50%),var(--gu-line) var(--v,50%));
+}
+input.rng::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+  background:#EDE7D8;border:3px solid var(--gold2);
+  box-shadow:0 3px 10px rgb(0 0 0 / 60%);
+}
+input.rng::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;
+  background:#EDE7D8;border:3px solid var(--gold2);
+}
+input.ck{
+  -webkit-appearance:none;appearance:none;
+  width:24px;height:24px;padding:0;border-radius:7px;
+  border:1.5px solid var(--gold3);background:var(--gu-panel2);
+  display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;
+}
+input.ck[type="radio"]{border-radius:50%;}
+input.ck:checked{background:var(--gold-grad);border-color:transparent;}
+input.ck:checked::after{
+  content:"";width:8px;height:8px;border-radius:50%;background:var(--gold-text);
+}
+input.ck[type="checkbox"]:checked::after{
+  border-radius:2px;width:6px;height:11px;background:none;
+  border:solid var(--gold-text);border-width:0 2.5px 2.5px 0;
+  transform:rotate(45deg) translate(-1px,-1px);
+}
+
+/* ── 5. tabs ───────────────────────────────────────────────────────────── */
+/* The pack's pill tabs: a dark pill group, the active tab a solid gold
+   gradient with dark type. */
+
+.tab-row{
+  display:inline-flex;
+  gap:4px;
+  padding:4px;
+  border-radius:999px;
+  background:var(--gu-panel2);
+  border:1px solid var(--gu-line);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 5%);
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.tab-row::-webkit-scrollbar{height:0;}
+.tab-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 18px;
+  border:none;
+  border-radius:999px;
+  font-family:var(--gu-font);
+  font-size:13px;
+  font-weight:600;
+  color:var(--gu-muted);
+  background:none;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .2s,color .2s;
+}
+.tab-btn:hover{color:var(--gu-ink);background:rgba(255 255 255 / 4%);}
+.tab-btn:focus-visible{outline:3px solid var(--gold1);outline-offset:2px;}
+.tab-btn.active{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  font-weight:700;
+  box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
+}
+.tab-btn .tab-ico{width:15px;height:15px;flex:0 0 auto;opacity:.75;}
+.tab-btn.active .tab-ico{opacity:1;}
+
+/* The platform switch on the hero is the same pill system. */
+.platform-switch{
+  display:inline-flex;
+  gap:4px;
+  padding:4px;
+  border-radius:999px;
+  background:var(--gu-panel2);
+  border:1px solid var(--gu-line);
+  position:relative;
+}
+.platform-tab{
+  position:relative;z-index:1;
+  padding:8px 20px;
+  border:none;
+  border-radius:999px;
+  font-family:var(--gu-font);
+  font-size:13px;
+  font-weight:600;
+  color:var(--gu-muted);
+  background:none;
+  cursor:pointer;
+  transition:color .2s;
+}
+.platform-tab.is-active{color:var(--gold-text);font-weight:700;}
+.platform-thumb{
+  position:absolute;top:4px;bottom:4px;left:4px;width:0;
+  border-radius:999px;
+  background:var(--gold-grad);
+  box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
+  transition:left .35s var(--ease-out),width .35s var(--ease-out);
+  z-index:0;
+}
+
+/* ── 6. badges ──────────────────────────────────────────────────────────── */
+/* The pack's badges: solid gold gradient with dark type, or quiet outlines. */
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 12px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  flex-shrink:0;
+  white-space:nowrap;
+  border:1px solid transparent;
+}
+.badge-gold{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+  box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
+}
+.badge-lvl{
+  background:transparent;
+  color:var(--gold1);
+  border-color:var(--gold2);
+}
+.hero-badge{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+  box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
+}
+
+/* ── 7. containers (the pack's .box material) ───────────────────────────── */
+/* Every card on the site shares the pack's box: a dark vertical gradient,
+   a gold-tinted hairline, an inset top highlight. Hover lifts the hairline
+   to gold. */
+
+.card,
+.perk-card,
+.stat-pill,
+.plan-card,
+.home-group-card,
+.tier-node,
+.item-card,
+.auth-card,
+.lb-list,
+.quest-row,
+.ach-card,
+.ev-slide,
+.empty,
+.drawer,
+.panel,
+.item-pop,
+.item-sheet,
+.loadout-slot,
+.mgr-cap,
+.ledger{
+  position:relative;
+  background:linear-gradient(180deg,#171512 0%,#0B0A09 100%);
+  border:1px solid var(--gu-line-2);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 7%),0 10px 30px rgb(0 0 0 / 55%);
+}
+.card:hover,
+.perk-card:hover,
+.plan-card:hover,
+.home-group-card:hover,
+.stat-pill:hover,
+.tier-node:hover,
+.item-card:hover,
+.ev-card:hover{
+  border-color:var(--gold2);
+}
+/* Tiles that do nothing don't lift. */
+.perk-card:not([data-char]):not([data-item]):not(a):not(button):hover,
+.card-tile:hover{border-color:var(--gu-line-2);}
+
+/* The gold-edge box (the pack's .box.edge) — a gold gradient border-box. */
+.card.edge,
+.tier-node.current,
+.plan-card.featured{
+  border:1px solid transparent;
+  background:
+    linear-gradient(180deg,#171512,#0B0A09) padding-box,
+    var(--gold-grad) border-box;
+}
+
+/* ── 8. stats & progress ────────────────────────────────────────────────── */
+
+.stat-pill{padding:14px 16px;}
+.stat-pill .label{font-size:11px;color:var(--gu-muted);font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;}
+.stat-pill .value{font-size:22px;font-weight:800;margin-top:4px;
+  font-family:'Space Grotesk',var(--gu-font),sans-serif;}
+
+/* The pack's bar: dark track, gold fill. (.quest-bar is only a wrapper —
+   the bar inside it is .xp-track, which this covers.) */
+.xp-track,
+.mgr-cap-track,
+.bar{
+  height:8px;
+  border-radius:99px;
+  background:var(--gu-line);
+  overflow:hidden;
+}
+.xp-fill,
+.mgr-cap-track i,
+.bar i{
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:var(--gold-grad);
+  transition:width .3s;
+}
+
+/* ── 9. leaderboard ─────────────────────────────────────────────────────── */
+/* The pack's leaderboard: a gold-lifted container, dark rows, gold rank
+   numbers and scores. */
+
+.lb-list{
+  border-radius:22px;
+  overflow:hidden;
+  background:
+    radial-gradient(640px 260px at 50% 0,rgba(221 174 60 / 13%),transparent 70%),
+    #0A0908;
+  border:1px solid var(--gu-line);
+  padding:16px 8px;
+}
+.lb-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 16px;
+  margin:0 8px 10px;
+  border-radius:14px;
+  background:#141210;
+  border:1px solid #26221C;
+  width:calc(100% - 16px);
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.lb-row:hover{
+  border-color:var(--gold2);
+  background:#1a160f;
+}
+.lb-row.is-you{
+  background:linear-gradient(90deg,#1c1608,#0C0B09);
+  border-color:rgba(221 174 60 / 45%);
+}
+/* Rank: the pack's big gold gradient number. */
+.lb-rank{
+  width:32px;flex:0 0 32px;
+  display:grid;place-items:center;
+  font-size:22px;font-weight:800;line-height:1;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 6px rgba(221 174 60 / 35%));
+}
+.lb-avatar{
+  width:36px;height:36px;flex:0 0 36px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  font-size:12px;font-weight:800;
+  color:#0b0a09;
+  background:radial-gradient(circle at 30% 25%,rgba(247 222 134 / 70%),var(--gold2) 45%,#0b0a09 130%);
+  border:2px solid rgba(221 174 60 / 60%);
+  overflow:hidden;
+}
+.lb-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+.lb-name{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow-wrap:anywhere;}
+.lb-name .sub{display:block;font-size:11px;color:var(--gu-muted);font-weight:500;}
+.lb-score{
+  font-size:15px;font-weight:800;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.01em;
+  min-width:64px;text-align:right;
+}
+.lb-row .badge{margin-left:4px;}
+
+/* The leaderboard's own row: tabs + search, the pack's toolbar. */
+.lb-toolbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.lb-toolbar .tab-row{flex:0 1 auto;margin-bottom:0;}
+.lb-search{flex:1;min-width:150px;border-radius:999px;}
+
+/* ── 10. player detail modal — the pack's profile card, glow removed ────── */
+/* The player container used to carry a glow: radial gold washes on the
+   banner, a gold fill on the avatar, a glow shadow on the card. All of it
+   is gone. The modal is now the pack's clean profile card: dark surfaces,
+   gold only in the ring, the type and the lines. */
+
+.modal-card{
+  border-radius:20px;
+  border:1px solid var(--gu-line-2);
+  background:linear-gradient(180deg,#171512 0%,#0B0A09 100%);
+  box-shadow:0 30px 80px rgb(0 0 0 / 80%);
+  transition:transform .45s var(--ease-spring),opacity .3s;
+}
+.modal-x{
+  background:rgb(0 0 0 / 74%);
+  border-color:var(--gu-line);
+  color:var(--gu-muted);
+}
+.modal-x:hover{color:var(--gold1);border-color:var(--gold2);}
+
+/* The banner: the pack's striped profile banner — no radial gold glow. */
+.pd-banner{
+  height:118px;
+  background:linear-gradient(165deg,#171512 0%,#0B0A09 100%);
+  background-size:cover;
+  background-position:center;
+  position:relative;
+  z-index:0;
+}
+.pd-banner::before{
+  content:"";
+  position:absolute;inset:0;
+  background-image:repeating-linear-gradient(115deg,rgba(255 255 255 / 5%) 0 2px,transparent 2px 14px);
+  pointer-events:none;
+}
+
+/* The avatar: the pack's .av — a gold ring around a dark disc. No gold fill,
+   no glow. */
+.pd-avatar{
+  width:80px;height:80px;
+  margin-top:-38px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:800;
+  color:var(--gold1);
+  background:radial-gradient(circle at 30% 25%,rgba(247 222 134 / 18%),#171512 55%,#0B0A09 100%);
+  border:3px solid var(--gold2);
+  flex-shrink:0;
+  overflow:hidden;
+}
+.pd-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+
+.pd-head{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  padding:0 22px 6px;
+}
+.pd-id{min-width:0;flex:1;padding-top:6px;}
+.pd-name-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;min-width:0;}
+.pd-head h3{
+  min-width:0;
+  font-size:22px;
+  font-weight:700;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.pd-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-top:2px;}
+.pd-sub{font-size:12.5px;color:var(--gu-muted);margin:4px 0 0;line-height:1.45;overflow-wrap:anywhere;}
+.pd-id .subtext{overflow-wrap:anywhere;}
+.pd-body{padding:18px 22px 24px;}
+
+/* Stat tiles inside the modal: the pack's box material. */
+.pd-sec-title{
+  font-size:11px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.5px;
+  color:var(--gu-muted);
+  margin:20px 0 10px;
+}
+.pd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+@media (max-width:520px){.pd-stats{grid-template-columns:repeat(2,1fr);}}
+.pd-stat{
+  border:1px solid var(--gu-line-2);
+  border-radius:12px;
+  background:linear-gradient(180deg,#171512,#0B0A09);
+  padding:10px 8px;
+  text-align:center;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 5%);
+}
+.pd-stat-k{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--gu-muted);}
+.pd-stat-v{
+  font-size:17px;font-weight:800;
+  font-family:'Space Grotesk',var(--gu-font),sans-serif;
+  margin-top:3px;
+}
+
+/* Alerts: quiet box rows, gold only where it matters. */
+.alert-item{
+  display:flex;gap:11px;
+  padding:11px 12px;
+  border:1px solid var(--gu-line-2);
+  border-radius:12px;
+  background:linear-gradient(180deg,#171512,#0B0A09);
+  margin-bottom:8px;
+}
+.alert-item.sev-urgent{border-color:rgba(221 174 60 / 45%);}
+.alert-t{font-size:13px;font-weight:700;}
+.alert-b{font-size:12.5px;color:var(--gu-muted);margin-top:2px;line-height:1.45;}
+
+/* The equipped-character row inside the modal. */
+.pd-body .card{
+  display:flex;gap:12px;align-items:center;
+  padding:12px 14px;
+}
+
+/* ── 11. profile page ───────────────────────────────────────────────────── */
+/* The profile page gets the pack's profile card: striped banner (no glow),
+   gold-ringed avatar, gold display name. */
+
+.profile-banner{
+  position:relative;
+  width:100%;
+  height:200px;
+  margin-top:8px;
+  border-radius:var(--r-lg);
+  background:linear-gradient(165deg,#171512 0%,#0B0A09 100%);
+  overflow:hidden;
+}
+.profile-banner::before{
+  content:"";
+  position:absolute;inset:0;
+  background-image:repeating-linear-gradient(115deg,rgba(255 255 255 / 5%) 0 2px,transparent 2px 14px);
+  pointer-events:none;
+}
+.profile-banner-edit{
+  background:rgb(0 0 0 / 60%);
+  border-color:var(--gu-line);
+  color:var(--gu-muted);
+}
+.profile-banner-edit:hover{color:var(--gold1);border-color:var(--gold2);}
+
+.profile-pfp{
+  width:104px;height:104px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:34px;font-weight:800;
+  color:var(--gold1);
+  background:radial-gradient(circle at 30% 25%,rgba(247 222 134 / 18%),#171512 55%,#0B0A09 100%);
+  border:4px solid var(--gold2);
+  box-shadow:0 8px 24px rgb(0 0 0 / 50%);
+}
+.profile-pfp img{width:100%;height:100%;object-fit:cover;display:block;}
+.profile-status{
+  width:20px;height:20px;
+  border-radius:50%;
+  background:var(--gold2);
+  border:4px solid var(--gu-bg);
+}
+.profile-info h2{font-size:24px;font-weight:700;}
+.profile-info .handle{color:var(--gu-muted);font-size:13px;margin-top:2px;}
+.profile-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ── 12. character & item cards ─────────────────────────────────────────── */
+
+.char-card,
+.item-card{
+  padding:12px;
+  text-align:left;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.char-card:hover,
+.item-card:hover{
+  border-color:var(--gold2);
+  transform:translateY(-3px);
+  box-shadow:0 24px 54px -40px rgb(0 0 0 / 100%),inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+.char-card:focus-visible,
+.item-card:focus-visible{outline:3px solid var(--gold1);outline-offset:2px;}
+.media-frame,
+.item-card-art,
+.item-pop-art,
+.item-sheet-art{
+  background:#0B0A09;
+  border:1px solid var(--gu-line-2);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 5%);
+}
+.item-card-qty,
+.item-pop-qty{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+  box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
+}
+.item-card-name,
+.item-pop-head h3,
+.item-sheet-head h3{font-weight:700;}
+.item-card-sub,
+.item-pop-sub,
+.item-sheet-sub{color:var(--gu-muted);}
+
+/* Rarity pills: gold for the top tier, the site's colours for the rest. */
+.rarity-pill.r-legendary,
+.rarity-pill.r-mythic,
+.rarity-pill.r-ts{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+  box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
+}
+
+/* The character detail card: a gold-hairlined art card. */
+.cc-card{
+  border:1px solid rgba(221 174 60 / 45%);
+  background:linear-gradient(160deg,#241d0e,#0c0a06);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 7%),0 10px 30px rgb(0 0 0 / 55%);
+}
+.cc-meta h3{
+  font-size:20px;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.cc-meta p{color:var(--gold1);}
+.cc-flag{
+  background:rgb(0 0 0 / 60%);
+  border-color:var(--gu-line);
+  color:var(--gu-ink);
+}
+.cc-flag.is-eq{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+}
+
+/* Item popups and sheets: the pack's box material. The popup keeps its own
+   internal padding; only the surface changes. */
+.item-pop{
+  border-radius:var(--r-xl);
+  overflow:hidden;
+}
+.item-pop-hero{
+  background:radial-gradient(300px 160px at 50% 0,rgba(221 174 60 / 14%),transparent 70%),#0B0A09;
+}
+.item-pop-head{padding:14px 18px 0;}
+.item-pop-body{padding:12px 18px 16px;}
+.item-pop-value{color:var(--gu-muted);font-size:12px;}
+.item-pop-value strong{font-weight:800;}
+.item-sheet{padding:20px 18px 0;}
+
+/* ── 13. shop ───────────────────────────────────────────────────────────── */
+
+.shop-wallet{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  font-size:13px;
+}
+.shop-wallet strong{
+  font-size:15px;font-weight:800;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.shop-group-head{
+  font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--gold1);
+  margin-bottom:12px;
+}
+.shop-card{padding:9px;}
+.shop-price{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin:10px 0;font-size:14px;font-weight:700;
+}
+.shop-price .gold{font-weight:800;}
+.shop-price s{font-weight:400;margin-left:5px;color:var(--gu-muted);}
+
+/* ── 14. plans / pricing ────────────────────────────────────────────────── */
+
+.plan-card{
+  padding:26px;
+  display:flex;flex-direction:column;
+  border-radius:18px;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.plan-card:hover{
+  border-color:var(--gold2);
+  transform:translateY(-3px);
+  box-shadow:0 24px 54px -40px rgb(0 0 0 / 100%),0 0 40px -18px rgb(221 174 60 / 34%),inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+.plan-ribbon{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+  box-shadow:0 8px 26px -8px rgb(221 174 60 / 80%);
+}
+.plan-name{
+  font-size:13px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.6px;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.plan-price{
+  font-size:40px;font-weight:800;
+  margin:10px 0 2px;
+  font-family:'Space Grotesk',var(--gu-font),sans-serif;
+  letter-spacing:-.04em;
+}
+.plan-price span{font-size:14px;color:var(--gu-muted);font-weight:600;
+  -webkit-text-fill-color:var(--gu-muted);}
+.plan-desc{font-size:12.5px;color:var(--gu-muted);margin-bottom:18px;}
+.plan-features{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:11px;}
+.plan-features li{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--gu-muted);}
+.plan-features li .check{color:var(--gold2);flex-shrink:0;margin-top:1px;}
+.plan-features li.locked{color:var(--gu-muted);opacity:.6;}
+.plan-features li.locked .check{color:var(--gu-muted);}
+
+/* ── 15. tier track ─────────────────────────────────────────────────────── */
+
+.tier-node{
+  padding:14px 10px;
+  text-align:center;
+  border-radius:var(--r-lg);
+  transition:border-color .2s,transform .2s;
+}
+.tier-node:hover{border-color:var(--gold2);transform:translateY(-2px);}
+.tier-node .tier-num{font-size:11px;font-weight:800;color:var(--gu-muted);margin-bottom:8px;}
+.tier-node .tier-icon{
+  width:36px;height:36px;margin:0 auto 8px;
+  border-radius:999px;
+  background:#0B0A09;
+  border:1px solid var(--gu-line-2);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gu-muted);
+}
+.tier-node .tier-label{font-size:11px;font-weight:700;color:var(--gu-muted);}
+.tier-node.unlocked{border-color:rgba(221 174 60 / 35%);}
+.tier-node.unlocked .tier-icon{color:var(--gold1);border-color:rgba(221 174 60 / 45%);}
+.tier-node.unlocked .tier-num{color:var(--gold1);}
+.tier-node.current{box-shadow:0 0 0 1px rgba(221 174 60 / 45%),0 10px 30px rgb(0 0 0 / 55%);}
+.tier-node.current .tier-icon{
+  background:var(--gold-grad);color:var(--gold-text);border-color:transparent;
+}
+.tier-node.current .tier-num{color:var(--gold1);}
+.tier-node.premium{background:linear-gradient(180deg,rgba(221 174 60 / 6%),#0B0A09);}
+
+/* ── 16. chips & tags ───────────────────────────────────────────────────── */
+/* The pack's tags: dark chips with a gold dot, gold fill when active. */
+
+.chip-row{display:flex;gap:10px;flex-wrap:wrap;}
+.chip,
+.filter-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 15px;
+  border-radius:10px;
+  font-family:var(--gu-font);
+  font-size:12.5px;
+  font-weight:700;
+  background:#0F0E0C;
+  border:1px solid #221F1A;
+  color:var(--gu-ink);
+  cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s,transform .15s;
+}
+.chip:hover,
+.filter-pill:hover{border-color:var(--gold2);color:var(--gold1);}
+.chip:focus-visible,
+.filter-pill:focus-visible{outline:3px solid var(--gold1);outline-offset:2px;}
+.chip.active,
+.filter-pill.is-on{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+  box-shadow:inset 0 -2px 4px rgb(120 80 0 / 35%);
+}
+.filter-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px;}
+.filter-pills::-webkit-scrollbar{display:none;}
+
+/* ── 17. nav, drawer & panel ───────────────────────────────────────────── */
+/* The pack's nav language: a dark bar, and the active route a solid gold
+   chip with dark type. */
+
+.nav-bar{
+  background:#151413;
+  border:1px solid var(--gu-line);
+  box-shadow:0 10px 30px rgb(0 0 0 / 60%);
+}
+.nav-shell.is-stuck .nav-bar{
+  border-color:rgba(221 174 60 / 30%);
+  box-shadow:0 18px 44px -26px rgb(0 0 0 / 95%),0 0 34px -8px rgb(221 174 60 / 22%);
+}
+/* The sliding indicator becomes a gold chip — the pack's active tab. It is
+   a tinted gradient rather than solid gold so the bright-gold active text
+   above it stays readable, and stays readable on its own if JS never runs
+   (the indicator itself is opacity:0 without fx.js). */
+.nav-indicator{
+  background:linear-gradient(135deg,rgb(247 222 134 / 30%),rgb(221 174 60 / 12%));
+  border:1px solid rgba(221 174 60 / 55%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+.nav-slot.is-active{
+  color:var(--gold-bright);
+  font-weight:700;
+  text-shadow:none;
+}
+.brand-mark{
+  width:40px;height:40px;
+  border-radius:50%;
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 -2px 4px rgb(120 80 0 / 35%),0 6px 18px rgb(221 174 60 / 25%);
+}
+.brand-mark .icon{width:22px;height:22px;}
+.brand-mark::after{display:none;}
+.brand span{color:var(--gold1);}
+
+.icon-btn,
+.avatar-btn{
+  background:#151413;
+  border-color:var(--gu-line);
+  color:var(--gu-ink);
+}
+.icon-btn:hover,
+.avatar-btn:hover{
+  border-color:var(--gold2);
+  color:var(--gold1);
+}
+.bell-dot{background:var(--gold2);}
+
+/* The drawer and notification panel share the box material. */
+.drawer,
+.panel{
+  background:linear-gradient(180deg,#171512 0%,#0B0A09 100%);
+  border-color:rgba(221 174 60 / 20%);
+  box-shadow:0 30px 70px -30px #000,inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+.drawer-link{
+  border-radius:12px;
+  transition:background .2s,color .2s;
+}
+.drawer-link:hover{background:rgba(255 255 255 / 4%);color:var(--gu-ink);}
+.drawer-link.is-active{color:var(--gold1);}
+.panel-head{border-bottom:1px solid var(--gu-line-2);}
+
+/* ── 18. mobile dock ────────────────────────────────────────────────────── */
+/* The pack's dock: a dark bar, and the active slot lifts out as a gold
+   gradient chip with dark type. */
+
+.mobile-bar{
+  background:#0E0D0B;
+  border:1px solid var(--gu-line);
+  box-shadow:0 -10px 40px -20px rgb(0 0 0 / 90%),0 18px 44px -18px rgb(0 0 0 / 85%),inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+.mbar-slot{
+  border-radius:16px;
+  color:var(--gu-muted);
+  transition:color .2s,background .2s,transform .2s,box-shadow .2s;
+}
+.mbar-slot:hover{color:var(--gu-ink);}
+.mbar-slot.is-active{
+  color:var(--gold-text);
+  background:var(--gold-grad);
+  transform:translateY(-4px);
+  box-shadow:0 8px 18px rgb(221 174 60 / 35%),inset 0 -1px 3px rgb(120 80 0 / 30%);
+}
+.mbar-slot.is-active::before{display:none;}
+.mbar-ico{transition:transform .35s var(--ease-spring);}
+.mbar-slot.is-active .mbar-ico{transform:translateY(-1px) scale(1.08);}
+
+/* ── 19. toast ──────────────────────────────────────────────────────────── */
+/* The pack's toast: a pill, gold hairline, gold icon circle. */
+
+.toast-wrap{gap:10px;}
+.toast{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 16px;
+  border-radius:999px;
+  background:#171512;
+  border:1px solid var(--gold2);
+  box-shadow:0 12px 40px rgb(0 0 0 / 70%),0 0 24px rgb(221 174 60 / 25%);
+  font-size:13px;font-weight:600;
+  min-width:220px;
+  animation:slideIn .25s ease;
+}
+.toast .dot{
+  width:22px;height:22px;flex:0 0 22px;
+  border-radius:50%;
+  background:var(--gold-grad);
+  display:grid;place-items:center;
+  box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
+}
+.toast .dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold-text);}
+
+/* ── 20. season events, achievements, quests ────────────────────────────── */
+
+/* The season event carousel slides: the pack's box material under the art. */
+.ev-slide{
+  background:linear-gradient(180deg,#171512 0%,#0B0A09 100%);
+  border:1px solid var(--gu-line-2);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 7%),0 10px 30px rgb(0 0 0 / 55%);
+}
+.ev-badge{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  border-color:transparent;
+  box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
+}
+.ev-title{font-size:20px;font-weight:800;line-height:1.15;}
+.ev-desc{font-size:12.5px;line-height:1.55;color:var(--gu-muted);}
+.ev-reward{
+  background:#0F0E0C;
+  border:1px solid #221F1A;
+  color:var(--gu-ink);
+  font-size:12px;font-weight:700;
+}
+.ev-cta{align-self:flex-start;margin-top:4px;}
+
+.ach-card{
+  padding:13px;
+  border-radius:var(--r-lg);
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+}
+.ach-card.is-done{
+  border-color:rgba(221 174 60 / 45%);
+  background:linear-gradient(180deg,rgba(221 174 60 / 8%),#0B0A09);
+}
+.ach-ico{color:var(--gold1);display:flex;}
+.ach-card strong{font-size:12.5px;line-height:1.3;}
+.ach-card .subtext{font-size:11px;line-height:1.45;color:var(--gu-muted);}
+
+.quest-row{
+  display:flex;align-items:flex-start;gap:11px;
+  padding:12px;
+  border-radius:var(--r-lg);
+}
+.quest-ico{flex:0 0 auto;color:var(--gold1);display:flex;margin-top:2px;}
+.quest-body strong{font-size:13px;}
+.quest-body .subtext{font-size:11.5px;line-height:1.45;color:var(--gu-muted);}
+
+/* ── 21. mobile pages: ledger, manager, loadout ─────────────────────────── */
+
+.mob-head h1{
+  font-size:26px;font-weight:800;line-height:1.15;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.mob-head p{margin-top:6px;font-size:13px;line-height:1.5;color:var(--gu-muted);}
+
+.ledger{border-radius:var(--r-lg);overflow:hidden;}
+.ledger-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 14px;
+  border-bottom:1px solid var(--gu-line-2);
+}
+.ledger-row:last-child{border-bottom:0;}
+.ledger-what{display:flex;flex-direction:column;gap:2px;font-size:12.5px;font-weight:700;min-width:0;}
+.ledger-what .subtext{font-weight:500;font-size:11px;color:var(--gu-muted);}
+.ledger-amt{font-size:13px;font-weight:800;white-space:nowrap;}
+.ledger-amt.is-out{color:var(--gu-muted);-webkit-text-fill-color:var(--gu-muted);}
+
+.mgr-cap{border-radius:var(--r-lg);padding:12px 13px;}
+.mgr-cap-top strong{font-size:14px;}
+.mgr-cap-top .subtext{font-weight:500;font-size:11.5px;color:var(--gu-muted);}
+.mgr-cap-tag{
+  background:rgba(221 174 60 / 14%);
+  border-color:rgba(221 174 60 / 45%);
+  color:var(--gold1);
+}
+.mgr-tabs{
+  display:flex;gap:5px;padding:4px;
+  border-radius:999px;
+  background:var(--gu-panel2);
+  border:1px solid var(--gu-line);
+}
+.mgr-tab{
+  flex:1 1 0;
+  padding:8px 6px;
+  border:0;border-radius:999px;
+  background:none;
+  font-family:var(--gu-font);
+  font-size:12px;font-weight:600;
+  color:var(--gu-muted);
+  cursor:pointer;
+}
+.mgr-tab.is-on{
+  background:var(--gold-grad);
+  color:var(--gold-text);
+  font-weight:700;
+}
+.mgr-tab:focus-visible{outline:3px solid var(--gold1);outline-offset:2px;}
+.mgr-back{
+  background:transparent;
+  border-color:var(--gu-line);
+  color:var(--gu-muted);
+}
+.mgr-back:hover{color:var(--gold1);border-color:var(--gold2);}
+
+.loadout-slot{
+  border-radius:var(--r-lg);
+  padding:12px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.loadout-kind{
+  font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--gold1);
+}
+.loadout-name{font-size:12px;font-weight:700;text-align:center;}
+
+/* ── 22. empty & skeleton ───────────────────────────────────────────────── */
+
+.empty{
+  border-radius:var(--r-lg);
+  padding:40px 20px;
+}
+.empty-i{
+  width:46px;height:46px;margin:0 auto 12px;
+  border-radius:50%;
+  border:2px solid var(--gold2);
+  background:#0B0A09;
+  display:flex;align-items:center;justify-content:center;
+}
+.empty h3{font-size:15px;font-weight:800;margin-bottom:5px;}
+.empty p{font-size:13px;color:var(--gu-muted);margin:0;line-height:1.55;max-width:320px;margin-inline:auto;}
+
+/* ── 23. faq ───────────────────────────────────────────────────────────── */
+
+#homeFaq{padding:6px 22px;}
+.faq-item{border-bottom:1px solid var(--gu-line-2);}
+.faq-q{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 4px;
+  cursor:pointer;
+  font-weight:700;font-size:13.5px;
+  transition:color .2s;
+}
+.faq-q:hover{color:var(--gold1);}
+.faq-q .arrow{
+  display:grid;place-items:center;
+  width:24px;height:24px;flex:0 0 24px;
+  border-radius:50%;
+  border:1px solid var(--gu-line-2);
+  font-size:15px;line-height:1;
+  color:var(--gu-muted);
+  transition:transform .2s,border-color .2s,color .2s;
+}
+.faq-item.open .arrow{transform:rotate(135deg);border-color:var(--gold2);color:var(--gold1);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;font-size:13px;color:var(--gu-muted);line-height:1.6;}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:16px;}
+
+/* ── 24. responsive ─────────────────────────────────────────────────────── */
+
+/* The player modal's mobile sizing is owned by redesign.css; this layer
+   restates it so the restated avatar rule above can't shadow it. */
+@media (max-width:520px){
+  .pd-stats{grid-template-columns:repeat(2,1fr);}
+  .pd-head{gap:10px;padding-inline:16px;}
+  .pd-avatar{width:68px;height:68px;margin-top:-32px;font-size:22px;}
+  .pd-name-row{display:block;}
+  .pd-badges{padding-top:6px;}
+  .pd-body{padding-inline:16px;}
+}
+
+@media (max-width:640px){
+  .pd-stats{grid-template-columns:repeat(2,1fr);}
+  .plan-price{font-size:32px;}
+  .home-group-grid{grid-template-columns:1fr;}
+}
+
+/* ── 25. reduced motion & lite mode ─────────────────────────────────────── */
+/* The gold layer is static — no animations of its own beyond the site's
+   existing transitions, which the site's own reduced-motion rules already
+   handle. Nothing here needs a lite-mode exception: every rule above is
+   paint, not motion. */

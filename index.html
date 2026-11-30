@@ -126,17 +126,23 @@
      page. Preloading it keeps the download (and `display=swap` keeps the text
      visible in the fallback face), but render no longer waits for Google. -->
 <link rel="preload" as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&family=Cinzel+Decorative:wght@700&display=swap"
       onload="this.rel='stylesheet'">
 <noscript>
   <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap">
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&family=Cinzel+Decorative:wght@700&display=swap">
 </noscript>
 <link rel="stylesheet" href="assets/css/style.css">
 <!-- The motion layer. Loaded second on purpose: it refines style.css and never
      removes a rule the page controllers rely on. Its last section is the
      performance layer (html.perf-lite). -->
 <link rel="stylesheet" href="assets/css/redesign.css">
+<!-- The Gold UI layer. Loaded third: it ports the Gold UI Pack's design
+     system onto the site's components — buttons, tabs, badges, containers,
+     leaderboard, profile and the player detail modal (whose glow is gone).
+     Like the redesign layer it only refines; delete it and the site still
+     works, just without the gold-pack look. -->
+<link rel="stylesheet" href="assets/css/gold-ui.css">
 
 <!-- The hero photograph is the largest thing in the first screen and it lives
      in a CSS background, which the browser only discovers after it has parsed

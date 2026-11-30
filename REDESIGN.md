@@ -7,12 +7,40 @@ files that **did not exist before the redesign**:
 | --- | --- | --- |
 | `assets/js/fx.js` | ~1130 | the motion engine: smooth scroll, scroll triggers, canvases, pointer effects |
 | `assets/css/redesign.css` | ~1290 | a second stylesheet loaded *after* `style.css`: tokens, layout, responsive rules |
+| `assets/css/gold-ui.css` | ~1200 | a third stylesheet loaded *after* `redesign.css`: the Gold UI Pack design system ported onto the site's components |
 
 `style.css` and `app.js` are untouched, with one 20-line exception in
 `assets/js/ui.js` (a sanitizer for toast text). That is the whole point of the
 split: the site was already a complete, working design, so the redesign refines
 it from the outside instead of editing 2 100 lines of stylesheet and risking
-every page at once. Delete both files and the site still works, just still.
+every page at once. Delete the layer files and the site still works, just
+without the motion and (for `gold-ui.css`) the gold-pack look.
+
+## Gold UI layer
+
+`assets/css/gold-ui.css` applies the **Gold UI Pack** — a gold-gradient,
+black-and-white component system on a deep black background — to the site's
+existing class names. It is a pure paint layer: no layout or behaviour depends
+on it, and every rule is an override of a class the site already renders.
+
+* **One gold gradient does all the gold work** — `--gold-grad` on buttons,
+  badges, active tabs, rank numbers, names and progress bars.
+* **Buttons** map to the pack's four variants: `btn-primary`/`btn-gold` =
+  gold, `btn-secondary` = black, `btn-ghost` = the pack's outline, plus a
+  white utility.
+* **Containers** share the pack's box material: a dark vertical gradient, a
+  gold hairline, an inset top highlight.
+* **The player detail modal is the pack's profile card, and its glow is
+  gone** — no radial gold wash on `.pd-banner`, no gold fill on `.pd-avatar`,
+  no glow shadow on `.modal-card`. Clean dark surfaces; gold only in the
+  ring, the type and the lines. The profile page gets the same treatment.
+* **The leaderboard** becomes the pack's: a gold-lifted container, dark rows,
+  big gold-gradient rank numbers, gold-ringed avatars.
+* Tabs, badges, chips, forms, toasts, the nav, the mobile dock and the mobile
+  pages (ledger, manager, loadout) all take the pack's materials.
+
+Like the redesign layer, it loads last and only refines — delete it and the
+site is exactly as it was before, component-wise.
 
 `index.html` gains a handful of decorative fixed layers, the hero's layered
 markup, and the inline `<head>` script that decides lite mode and injects the
