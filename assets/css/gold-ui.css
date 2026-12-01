@@ -887,13 +887,19 @@ input.ck[type="checkbox"]:checked::after{
 /* The pack's nav language: a dark bar, and the active route a solid gold
    chip with dark type.
 
-   The shell itself stays "floating" (transparent) as the base design intends,
-   but its 18px top padding used to reveal the page's pure-black body behind
-   the nav — a stark black strip above the pill on every page. A warm,
-   fading gradient under the shell warms that strip so it blends into the
-   page instead of reading as a black band, without creating a hard-edged bar. */
+   The shell stays fully transparent (as style.css intends): the page's own
+   warm top-light and the home/season photographs run right up behind the
+   nav, and the dark scrolled backdrop comes from `.nav-shell.is-stuck::before`
+   in style.css when it is needed.
+
+   History, so nobody re-adds a "fix" for this: a warm gradient used to live
+   here to hide a black strip above the pill. That strip was actually the
+   drawer/panel `position:relative` bug (see the .drawer rule below) pushing
+   every view - and its top light - out from under the nav. With that fixed,
+   the gradient itself became the visible dark cap over the glow, so it is
+   gone for good. */
 .nav-shell{
-  background:linear-gradient(180deg,rgb(26,23,16) 0%,rgb(20,18,13) 50%,rgb(15,14,10) 78%,transparent 100%);
+  background:transparent;
 }
 
 .nav-bar{
