@@ -1525,8 +1525,12 @@ html.perf-lite .xp-bar i::after{animation:none!important;}
 html.perf-lite .hero-title .ht-line{overflow:visible;padding-bottom:0;margin-bottom:0;}
 
 /* GSAP is not loaded in lite mode, so the view swap has to be CSS again —
-   design rule 11 disabled the keyframe because GSAP used to own it. */
-html.perf-lite .view.active{animation:fadeIn .16s ease;}
+   design rule 11 disabled the keyframe because GSAP used to own it.
+   Like the GSAP path, it starts mostly-there instead of from 0: the body
+   behind the view is near-black and a from-0 fade reads as a blackout
+   flash on every route change. */
+@keyframes viewIn{from{opacity:.4;transform:translateY(8px);}to{opacity:1;transform:none;}}
+html.perf-lite .view.active{animation:viewIn .18s ease;}
 /* Entrances stay (they carry the "content arrived" meaning), just quicker and
    with a shorter delay ladder. */
 html.perf-lite .reveal,

@@ -981,13 +981,18 @@ function initPageTransitions() {
       gsap.set(view, { clearProps: 'all' })
       return
     }
+    /* Never start from 0: the body behind the view is near-black, so an
+       opacity-0 start reads as a full-screen blackout (a glitchy flash)
+       before the page paints - worse the longer the fade runs. Start
+       mostly-there instead and settle quickly: the swap stays a cut
+       between two pages, but the eye never lands on an empty black frame. */
     gsap.fromTo(
       view,
-      { opacity: 0, y: 18 },
+      { opacity: 0.4, y: 10 },
       {
         opacity: 1,
         y: 0,
-        duration: first ? 0.75 : 0.5,
+        duration: first ? 0.75 : 0.24,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         onComplete() {
