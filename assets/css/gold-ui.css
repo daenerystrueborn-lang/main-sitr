@@ -309,13 +309,21 @@ input.ck[type="checkbox"]:checked::after{
 }
 .platform-tab.is-active{color:var(--gold-text);font-weight:700;}
 .platform-thumb{
-  position:absolute;top:4px;bottom:4px;left:4px;width:0;
+  position:absolute;top:4px;bottom:4px;left:0;width:0;
   border-radius:999px;
   background:var(--gold-grad);
   box-shadow:inset 0 -1px 3px rgb(120 80 0 / 30%);
-  transition:left .35s var(--ease-out),width .35s var(--ease-out);
+  /* fx.js's initPlatformThumb() positions the thumb with transform:
+     translateX(x), x measured from the switch's left edge, and shows/hides
+     it by toggling .is-on - so the thumb must start at left:0 and gate on
+     opacity. Positioning it with `left` here put the gold pill 4px to the
+     right of the active tab, so the highlight sat off the WhatsApp tab. */
+  opacity:0;
+  transition:transform .35s var(--ease-out),width .35s var(--ease-out),opacity .3s;
+  pointer-events:none;
   z-index:0;
 }
+.platform-thumb.is-on{opacity:1;}
 
 /* ── 6. badges ──────────────────────────────────────────────────────────── */
 /* The pack's badges: solid gold gradient with dark type, or quiet outlines. */
