@@ -149,10 +149,13 @@ export function imgOf(obj) {
  * same endpoint.
  */
 const AVATAR_KEYS = ['avatarUrl', 'avatarURL', 'avatar', 'pfp', 'pfpUrl',
-  'profilePicture', 'profilePic', 'picture', 'photo']
+  'profilePicture', 'profilePic', 'profileImage', 'picture', 'photo',
+  'image', 'imageUrl', 'imageURL', 'imagePath', 'img',
+  'thumbnail', 'thumb', 'playerAvatar', 'playerPic', 'userpic', 'face', 'portrait']
 
 const BANNER_KEYS = ['bannerUrl', 'bannerURL', 'banner', 'bannerImg',
-  'bannerImage', 'cover', 'coverImage', 'coverUrl']
+  'bannerImage', 'bannerImageUrl', 'bannerPath', 'cover', 'coverImage',
+  'coverUrl', 'background', 'backgroundImage', 'header', 'headerImage']
 
 /**
  * A usable absolute URL for an image that may have arrived relative.
