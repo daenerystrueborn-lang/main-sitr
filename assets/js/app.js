@@ -319,9 +319,7 @@ function paintAvatar() {
   } else {
     const p = state.me
     const avatar = avatarOf(p)
-    inner.innerHTML = avatar
-      ? `<img src="${attr(avatar)}" alt="">`
-      : esc(initials(p.name))
+    inner.innerHTML = avatarMediaHtml(avatar, p.name)
     btn.classList.toggle('is-premium', !!p.premium?.active)
     btn.setAttribute('aria-label', `${p.name} - your profile`)
     btn.title = `${p.name} · Lv ${p.level}`
@@ -710,6 +708,9 @@ function paintFoundAccount(found) {
     if (avatar) {
       art.src = avatar
       art.style.display = ''
+      // A URL that comes back unusable should hide the art, not leave a
+      // broken/blank box on the "is this you?" card.
+      art.onerror = () => { art.style.display = 'none' }
     } else {
       art.removeAttribute('src')
       art.style.display = 'none'
@@ -1113,6 +1114,22 @@ function paintHomeStatic() {
 
 /* ───────────────────────────── page: leaderboard ──────────────────────── */
 
+/**
+ * An avatar that degrades gracefully: if the image fails to load (dead URL,
+ * host that won't serve it, blank placeholder), the img hides itself and the
+ * player's initials show in its place - the same contract mediaEl() gives
+ * character images. A URL that comes back unusable is indistinguishable from
+ * no picture at the render layer, and without this the slot rendered as a
+ * blank box with the initials hidden behind the failed <img>.
+ */
+function avatarMediaHtml(url, name) {
+  const monogram = esc(initials(name))
+  if (!url) return monogram
+  const fb = `<span class="av-fb" style="display:none">${monogram}</span>`
+  return `<img src="${attr(url)}" alt="" loading="lazy" referrerpolicy="no-referrer"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">${fb}`
+}
+
 function rowHtml(r) {
   const rankClass = r.position <= 3 ? ` top${r.position}` : ''
   const you = state.me && r.uid === state.me.uid ? ' is-you' : ''
@@ -1123,9 +1140,7 @@ function rowHtml(r) {
   return `
     <button class="lb-row${you}" data-uid="${attr(r.uid)}">
       <span class="lb-rank${rankClass}">${typeof medal === 'string' ? medal : esc(medal)}</span>
-      <span class="lb-avatar">${avatar
-        ? `<img src="${attr(avatar)}" alt="" loading="lazy">`
-        : esc(initials(r.name))}</span>
+      <span class="lb-avatar">${avatarMediaHtml(avatar, r.name)}</span>
       <span class="lb-name">${esc(r.name)}${r.premium ? ' <span class="badge badge-gold">Premium</span>' : ''}
       <span class="sub">${esc(r.rank?.title ?? '')} · Lv ${num(r.level)}${
           r.classId ? ' · ' + esc(titleCase(r.classId)) : ''}${
@@ -1255,9 +1270,7 @@ function playerDetailHtml({ player: p, rankings, isSelf }) {
     <div class="pd-banner"${banner ? ` style="background-image:url('${attr(banner)}')"` : ''}></div>
 
     <div class="pd-head">
-      <div class="pd-avatar">${avatar
-        ? `<img src="${attr(avatar)}" alt="">`
-        : esc(initials(p.name))}</div>
+      <div class="pd-avatar">${avatarMediaHtml(avatar, p.name)}</div>
       <div class="pd-id">
         <div class="pd-name-row">
           <h3>${esc(p.name)}</h3>
@@ -1396,7 +1409,7 @@ async function openCharacter(id) {
         ${wielders?.length ? `<div class="lb-list">${wielders.map((w, i) => `
           <button class="lb-row" data-uid="${attr(w.uid)}">
             <span class="lb-rank">${i + 1}</span>
-            <span class="lb-avatar">${avatarOf(w) ? `<img src="${attr(avatarOf(w))}" alt="" loading="lazy">` : esc(initials(w.name))}</span>
+            <span class="lb-avatar">${avatarMediaHtml(avatarOf(w), w.name)}</span>
             <span class="lb-name">${esc(w.name)}<span class="sub">Lv ${num(w.level)}</span></span>
             <span class="lb-score">›</span>
           </button>`).join('')}</div>`
@@ -2232,9 +2245,7 @@ async function loadProfile() {
 
     <div class="profile-head-row">
       <div class="profile-pfp-wrap">
-        <div class="profile-pfp">${avatarOf(p)
-          ? `<img src="${attr(avatarOf(p))}" alt="">`
-          : esc(initials(p.name))}</div>
+        <div class="profile-pfp">${avatarMediaHtml(avatarOf(p), p.name)}</div>
         <span class="profile-status"></span>
       </div>
       <div class="profile-info-row">
