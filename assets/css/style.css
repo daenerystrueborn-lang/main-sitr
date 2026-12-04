@@ -670,6 +670,10 @@ button.perk-card{width:100%;text-align:left;font:inherit;color:inherit;-webkit-a
 
 /* ===== images inside the round avatars astral defines ===== */
 .avatar-btn img,.lb-avatar img,.pd-avatar img,.profile-pfp img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;}
+/* The initials shown when an avatar image fails to load (app.js toggles this
+   class's display from the img's onerror). Inherits the container's font and
+   colour; the round avatar containers centre it. */
+.avatar-btn .av-fb,.lb-avatar .av-fb,.pd-avatar .av-fb,.profile-pfp .av-fb{display:inline;line-height:1;}
 .avatar-btn.is-premium{box-shadow:0 0 0 2px rgb(212 175 55 / 25%);}
 
 /* ===== NOTIFICATION BOX ===== */
