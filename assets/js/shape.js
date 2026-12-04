@@ -15,12 +15,16 @@
  *   toNum()     - a number out of 12, "1,240", { amount: 900 }, null -> fallback
  *   listOf()    - an array out of { items }, or the array itself
  *   imgOf()     - an image URL out of the six spellings the bot might use
+ *   avatarOf()  - a player's pfp, normalized to a usable absolute URL
+ *   bannerOf()  - a player's banner, normalized the same way
  *   cleanText() - strips template leftovers (`{{name}}` -> `name`)
  *   isOwned()   - a boolean out of true, 1, "yes", { owned: true }, [...]
  *
  * Nothing here invents data: a value that can't be read falls back, and the
  * caller decides whether to hide the row or say "not available".
  */
+
+import { API_BASE } from './api.js'
 
 /** Keys the bot is likely to have wrapped a resource in. */
 const WRAPPERS = ['balances', 'wallet', 'stats', 'counts', 'totals', 'summary',
@@ -127,6 +131,56 @@ export function imgOf(obj) {
     if (typeof sprites.front_default === 'string' && sprites.front_default) return sprites.front_default
   }
   return ''
+}
+
+/**
+ * Player images - the bot has not been consistent about how a player's pfp
+ * and banner are spelled or where they live. Some cohorts come back with
+ * `avatarUrl`/`bannerUrl`, others with a different spelling, and some are
+ * served through the bot's own image route, which is a different origin
+ * from this static site.
+ *
+ * avatarOf()/bannerOf() read through the spellings the bot has used and
+ * return a usable absolute URL, so a player's image shows no matter which
+ * shape their record arrived in. Before these existed, the leaderboard and
+ * player modal read `avatarUrl`/`bannerUrl` directly and silently fell back
+ * to initials for every player whose record used another spelling - which is
+ * why one group of players showed pictures and another showed none, off the
+ * same endpoint.
+ */
+const AVATAR_KEYS = ['avatarUrl', 'avatarURL', 'avatar', 'pfp', 'pfpUrl',
+  'profilePicture', 'profilePic', 'picture', 'photo']
+
+const BANNER_KEYS = ['bannerUrl', 'bannerURL', 'banner', 'bannerImg',
+  'bannerImage', 'cover', 'coverImage', 'coverUrl']
+
+/**
+ * A usable absolute URL for an image that may have arrived relative.
+ *
+ * The site is static on Vercel while the API runs on the bot's host, so a
+ * root-relative path ('/api/images/...') would resolve against the site's
+ * own origin and 404. Same treatment imageApi() gives the bot's routes:
+ * root-relative paths are pointed at the API base, protocol-relative ones
+ * get the page's protocol. Anything that doesn't look like a URL at all
+ * (a boolean flag, a number) returns '' rather than being rendered as one.
+ */
+export function absImgUrl(url) {
+  if (typeof url !== 'string') return ''
+  const s = url.trim()
+  if (!/^(?:https?:)?\/\/|^data:|^\//.test(s)) return ''
+  if (s.startsWith('//')) return `${location.protocol}${s}`
+  if (s.startsWith('/')) return `${API_BASE}${s}`
+  return s
+}
+
+/** The player's profile picture, as a URL that can go straight into <img src>. */
+export function avatarOf(player) {
+  return absImgUrl(pick(player, AVATAR_KEYS))
+}
+
+/** The player's banner, as a URL that can go straight into a background-image. */
+export function bannerOf(player) {
+  return absImgUrl(pick(player, BANNER_KEYS))
 }
 
 /**

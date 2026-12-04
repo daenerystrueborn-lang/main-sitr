@@ -19,6 +19,7 @@ import {
   isMobileView, mountSeasonEvents, openInventoryManager, paintMobileBar,
   loadWallet, loadStoragePage, loadProgress,
 } from './mobile-pages.js'
+import { avatarOf, bannerOf } from './shape.js'
 
 /** astral's checkmark, used in every `.plan-features` list. */
 const CHECK = '<span class="check"><svg class="icon check-icon" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg></span>'
@@ -317,8 +318,9 @@ function paintAvatar() {
     btn.title = 'Sign in'
   } else {
     const p = state.me
-    inner.innerHTML = p.avatarUrl
-      ? `<img src="${attr(p.avatarUrl)}" alt="">`
+    const avatar = avatarOf(p)
+    inner.innerHTML = avatar
+      ? `<img src="${attr(avatar)}" alt="">`
       : esc(initials(p.name))
     btn.classList.toggle('is-premium', !!p.premium?.active)
     btn.setAttribute('aria-label', `${p.name} - your profile`)
@@ -704,8 +706,9 @@ async function findAccount(btn) {
 function paintFoundAccount(found) {
   const art = document.getElementById('loginFoundArt')
   if (art) {
-    if (found.avatarUrl) {
-      art.src = found.avatarUrl
+    const avatar = avatarOf(found)
+    if (avatar) {
+      art.src = avatar
       art.style.display = ''
     } else {
       art.removeAttribute('src')
@@ -1116,11 +1119,12 @@ function rowHtml(r) {
   const medal = r.position <= 3
     ? iconSvg('rank', 'lb-medal')
     : r.position
+  const avatar = avatarOf(r)
   return `
     <button class="lb-row${you}" data-uid="${attr(r.uid)}">
       <span class="lb-rank${rankClass}">${typeof medal === 'string' ? medal : esc(medal)}</span>
-      <span class="lb-avatar">${r.avatarUrl
-        ? `<img src="${attr(r.avatarUrl)}" alt="" loading="lazy">`
+      <span class="lb-avatar">${avatar
+        ? `<img src="${attr(avatar)}" alt="" loading="lazy">`
         : esc(initials(r.name))}</span>
       <span class="lb-name">${esc(r.name)}${r.premium ? ' <span class="badge badge-gold">Premium</span>' : ''}
       <span class="sub">${esc(r.rank?.title ?? '')} · Lv ${num(r.level)}${
@@ -1230,6 +1234,8 @@ async function openPlayer(uid) {
 
 function playerDetailHtml({ player: p, rankings, isSelf }) {
   const alerts = p.alerts ?? []
+  const banner = bannerOf(p)
+  const avatar = avatarOf(p)
 
   const statRows = [
     ['STR', p.stats.str], ['AGI', p.stats.agi], ['INT', p.stats.int],
@@ -1246,11 +1252,11 @@ function playerDetailHtml({ player: p, rankings, isSelf }) {
       </div>`).join('')
 
   return `
-    <div class="pd-banner"${p.bannerUrl ? ` style="background-image:url('${attr(p.bannerUrl)}')"` : ''}></div>
+    <div class="pd-banner"${banner ? ` style="background-image:url('${attr(banner)}')"` : ''}></div>
 
     <div class="pd-head">
-      <div class="pd-avatar">${p.avatarUrl
-        ? `<img src="${attr(p.avatarUrl)}" alt="">`
+      <div class="pd-avatar">${avatar
+        ? `<img src="${attr(avatar)}" alt="">`
         : esc(initials(p.name))}</div>
       <div class="pd-id">
         <div class="pd-name-row">
@@ -1390,7 +1396,7 @@ async function openCharacter(id) {
         ${wielders?.length ? `<div class="lb-list">${wielders.map((w, i) => `
           <button class="lb-row" data-uid="${attr(w.uid)}">
             <span class="lb-rank">${i + 1}</span>
-            <span class="lb-avatar">${w.avatarUrl ? `<img src="${attr(w.avatarUrl)}" alt="" loading="lazy">` : esc(initials(w.name))}</span>
+            <span class="lb-avatar">${avatarOf(w) ? `<img src="${attr(avatarOf(w))}" alt="" loading="lazy">` : esc(initials(w.name))}</span>
             <span class="lb-name">${esc(w.name)}<span class="sub">Lv ${num(w.level)}</span></span>
             <span class="lb-score">›</span>
           </button>`).join('')}</div>`
@@ -2222,12 +2228,12 @@ async function loadProfile() {
   const inv = state.inv.map((i, idx) => itemCard(i, { attrs: `data-item="${attr(String(idx))}"` })).join('')
 
   host.innerHTML = `
-    <div class="profile-banner"${p.bannerUrl ? ` style="background-image:url('${attr(p.bannerUrl)}');background-size:cover;background-position:center;"` : ''}></div>
+    <div class="profile-banner"${bannerOf(p) ? ` style="background-image:url('${attr(bannerOf(p))}');background-size:cover;background-position:center;"` : ''}></div>
 
     <div class="profile-head-row">
       <div class="profile-pfp-wrap">
-        <div class="profile-pfp">${p.avatarUrl
-          ? `<img src="${attr(p.avatarUrl)}" alt="">`
+        <div class="profile-pfp">${avatarOf(p)
+          ? `<img src="${attr(avatarOf(p))}" alt="">`
           : esc(initials(p.name))}</div>
         <span class="profile-status"></span>
       </div>
@@ -2430,10 +2436,10 @@ async function loadSettings() {
       <p class="group-hint">How you appear on the leaderboard and to other players.</p>
 
       <div class="img-upload" id="bannerUpload">
-        <div class="img-upload-preview banner${p.bannerUrl ? '' : ' is-empty'}"
+        <div class="img-upload-preview banner${bannerOf(p) ? '' : ' is-empty'}"
              id="bannerPreview"
-             ${p.bannerUrl ? `style="background-image:url('${attr(p.bannerUrl)}')"` : ''}>
-          ${p.bannerUrl ? '' : '<span>No banner yet</span>'}
+             ${bannerOf(p) ? `style="background-image:url('${attr(bannerOf(p))}')"` : ''}>
+          ${bannerOf(p) ? '' : '<span>No banner yet</span>'}
         </div>
         <div class="img-upload-meta">
           <label for="bannerInput">Banner</label>
@@ -2453,10 +2459,10 @@ async function loadSettings() {
       </div>
 
       <div class="img-upload" id="pfpUpload">
-        <div class="img-upload-preview avatar${p.avatarUrl ? '' : ' is-empty'}"
+        <div class="img-upload-preview avatar${avatarOf(p) ? '' : ' is-empty'}"
              id="pfpPreview"
-             ${p.avatarUrl ? `style="background-image:url('${attr(p.avatarUrl)}')"` : ''}>
-          ${p.avatarUrl ? '' : `<span>${esc(initials(p.name))}</span>`}
+             ${avatarOf(p) ? `style="background-image:url('${attr(avatarOf(p))}')"` : ''}>
+          ${avatarOf(p) ? '' : `<span>${esc(initials(p.name))}</span>`}
         </div>
         <div class="img-upload-meta">
           <label for="pfpInput">Profile picture</label>
