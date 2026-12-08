@@ -46,6 +46,25 @@ site is exactly as it was before, component-wise.
 markup, and the inline `<head>` script that decides lite mode and injects the
 vendor tags (see *Lite mode* below).
 
+## Install APK
+
+The Android build is offered from four places — the nav pill, the drawer row,
+the home page's "Install the Astral app" card, and the FAQ answer — plus a
+third hero action under each platform tab. All of them read **one** constant,
+`APP_APK_URL` in `assets/js/app.js`; `paintApkLinks()` rewrites every
+`[data-apk]` element from it once at boot.
+
+The markup carries the same URL as a plain `href` so the download still works
+with scripting off, which means **changing the file means changing two things**:
+the constant and the `href`s in `index.html` (the frontend check does not
+compare them). `[data-releases]` points at the GitHub releases page, which is
+history and notes; the Drive file is the current build.
+
+Use `drive.usercontent.google.com/download?...&confirm=t`, not
+`drive.google.com/uc?export=download`. The `uc` endpoint answers with Google's
+"can't scan this file for viruses" HTML interstitial for anything it considers
+large, so the visitor gets a page instead of an APK.
+
 ## Libraries
 
 Nothing is loaded from a CDN — a blocked third-party request used to take the

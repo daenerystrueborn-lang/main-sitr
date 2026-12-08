@@ -1264,6 +1264,124 @@ html.scroll-locked,html.scroll-locked body{overflow:hidden;}
 .mbar-ico{transition:transform .35s var(--ease-spring);}
 .mbar-slot.is-active .mbar-ico{transform:translateY(-1px) scale(1.08);}
 
+/* ── Install APK ──────────────────────────────────────────────────────── */
+
+/* One download, four doors: the nav pill, the drawer row, the home card and
+   the FAQ answer in app.js. The gold here is the same gold as .btn-primary,
+   so the pill reads as an action rather than as another icon button. */
+
+/* The nav pill. Hidden on a phone, where the header is already a row of icon
+   buttons and the drawer (and the mobile dock) carry the install instead -
+   the label would be the fifth thing competing for a 360px bar. */
+.nav-apk{
+  gap:7px;
+  padding:8px 14px;
+  font-size:11.5px;
+  letter-spacing:.01em;
+}
+.nav-apk .icon{width:14px;height:14px;}
+.nav-apk-label{white-space:nowrap;}
+
+/* Between 760px and 1000px the header runs out of room: the pill nav, the
+   install label and four icon buttons do not all fit. The label is the one
+   thing that degrades to its mark, which keeps the button and its aria-label. */
+@media (max-width:1000px){
+  .nav-apk{padding:9px;gap:0;}
+  .nav-apk-label{display:none;}
+}
+
+/* Drawer row: same shape as every other drawer link, with the mark in front. */
+.drawer-link-apk{
+  gap:10px;
+  margin:2px 0 6px;
+  color:var(--gold-bright);
+}
+.drawer-link-apk .icon{width:16px;height:16px;flex:0 0 16px;}
+.drawer-link-apk:hover{color:var(--gold-bright);}
+
+/* Home card. A two-column split on desktop (copy left, mark right) that
+   collapses to a single column under 760px - the art is decorative and
+   aria-hidden, so losing it there costs nothing. */
+.apk-card{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 190px;
+  align-items:center;
+  gap:24px;
+  padding:32px;
+  border-radius:var(--r-xl);
+  border:1px solid rgb(212 175 55 / 26%);
+  background:
+    radial-gradient(ellipse 70% 130% at 100% 0%,rgb(212 175 55 / 14%) 0%,transparent 70%),
+    linear-gradient(160deg,rgb(18 16 11 / 96%),rgb(7 7 6 / 98%));
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 7%),0 24px 60px -40px #000;
+  overflow:hidden;
+}
+.apk-copy h2{
+  font-size:clamp(22px,3.4vw,30px);
+  margin:6px 0 10px;
+  color:var(--text);
+}
+/* Two paragraphs in this card with two different jobs, so they are styled by
+   class rather than by tag - the lead is body copy, the note is a footnote. */
+.apk-lead{
+  color:var(--text-muted);
+  font-size:14px;
+  line-height:1.6;
+  max-width:52ch;
+  margin:0 0 18px;
+}
+.apk-points{
+  list-style:none;
+  margin:0 0 22px;
+  padding:0;
+  display:grid;
+  gap:9px;
+  font-size:12.5px;
+  color:rgb(245 243 238 / 68%);
+}
+.apk-points li{display:flex;align-items:center;gap:9px;}
+/* The pulsing dot is the same trust-dot the hero uses; without the animation
+   (reduced motion, lite mode) it is still a legible gold bullet. */
+.apk-points .trust-dot{flex:0 0 5px;}
+
+.apk-btn{font-size:13px;padding:12px 24px;}
+
+.apk-note{
+  margin:14px 0 0;
+  font-size:11.5px;
+  line-height:1.5;
+  color:rgb(245 243 238 / 46%);
+}
+.apk-note a{color:var(--gold);text-decoration:underline;text-underline-offset:2px;}
+.apk-note a:hover{color:var(--gold-bright);}
+
+/* The phone mark. Drawn, not an image: it inherits the gold and needs no
+   request, and an app-store badge in here would imply a listing that does
+   not exist (this is a sideloaded APK). */
+.apk-art{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+.apk-mark{
+  width:132px;
+  height:132px;
+  stroke:var(--gold);
+  stroke-width:1.1;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:.55;
+  filter:drop-shadow(0 0 26px rgb(212 175 55 / 34%));
+}
+
+@media (max-width:900px){
+  .apk-card{grid-template-columns:minmax(0,1fr) 130px;gap:18px;padding:26px;}
+  .apk-mark{width:96px;height:96px;}
+}
+
 /* ── 13. responsive ──────────────────────────────────────────────────── */
 
 @media (max-width:1100px){
@@ -1279,6 +1397,25 @@ html.scroll-locked,html.scroll-locked body{overflow:hidden;}
 
 @media (max-width:760px){
   .nav-shell{padding:10px 12px 0;}
+
+  /* The install lives in the drawer and the dock at this width. */
+  .nav-apk{display:none;}
+
+  /* Three actions will not fit across a 360px hero at a legible size, and
+     style.css keeps the row nowrap for the two that used to be there. Let it
+     wrap and give Install APK its own full-width line under the pair - the
+     primary action stays first and largest, the download reads as a secondary
+     offer instead of a squeezed third pill. :last-child is the APK button in
+     both platform tab states (see PLATFORMS in app.js). */
+  #view-home .hero-actions{flex-wrap:wrap;}
+  #view-home .hero-actions .btn{flex:1 1 0;min-width:0;}
+  #view-home .hero-actions .btn:last-child{flex-basis:100%;}
+
+  .apk-card{grid-template-columns:minmax(0,1fr);padding:22px;gap:0;}
+  .apk-art{display:none;}
+  .apk-points{font-size:12px;gap:8px;margin-bottom:18px;}
+  .apk-btn{width:100%;min-height:46px;}
+
 
   #view-home .hero.hero-fx{
     width:100%;
