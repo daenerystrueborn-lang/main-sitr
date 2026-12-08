@@ -948,16 +948,13 @@ const APP_RELEASES_URL = 'https://github.com/northernblader-sys/astral-bot/relea
  * the same binary behind every "Install APK" button on the site - the nav pill,
  * the drawer link, the home card and the FAQ all read this one constant.
  *
- * Google Drive's `uc?export=download` link answers with an HTML interstitial for
- * files it considers large, which lands the visitor on a "can't scan for
- * viruses" page instead of the download. `drive.usercontent.google.com` with
- * `confirm=t` is the endpoint that serves the bytes directly, which is the URL
- * the owner pasted. Do not "tidy" the query string away.
+ * Keep the owner-supplied download URL intact so every install control points
+ * to the same APK.
  *
  * APP_RELEASES_URL is kept next to it on purpose: the Drive file is the current
  * build, the releases page is where history and notes live.
  */
-const APP_APK_URL = 'https://drive.usercontent.google.com/download?id=1a7KwPrAx_7B3FPugmq7gBChGVt20tJzA&export=download&authuser=0&confirm=t'
+const APP_APK_URL = 'https://drive.usercontent.google.com/download?id=1tr-8s3juLzpiyfMFgzjIBy41GaZI-p_y&export=download&authuser=0'
 
 // The download mark, inline so it matches every other icon on the site (see
 // ICON_PATHS in ui.js). Buttons put this in front of their label.
