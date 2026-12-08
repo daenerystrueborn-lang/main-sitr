@@ -944,6 +944,46 @@ function ensureMeta() {
 const APP_RELEASES_URL = 'https://github.com/northernblader-sys/astral-bot/releases/latest'
 
 /**
+ * The APK players actually install. Owner-supplied Google Drive file, so it is
+ * the same binary behind every "Install APK" button on the site - the nav pill,
+ * the drawer link, the home card and the FAQ all read this one constant.
+ *
+ * Google Drive's `uc?export=download` link answers with an HTML interstitial for
+ * files it considers large, which lands the visitor on a "can't scan for
+ * viruses" page instead of the download. `drive.usercontent.google.com` with
+ * `confirm=t` is the endpoint that serves the bytes directly, which is the URL
+ * the owner pasted. Do not "tidy" the query string away.
+ *
+ * APP_RELEASES_URL is kept next to it on purpose: the Drive file is the current
+ * build, the releases page is where history and notes live.
+ */
+const APP_APK_URL = 'https://drive.usercontent.google.com/download?id=1a7KwPrAx_7B3FPugmq7gBChGVt20tJzA&export=download&authuser=0&confirm=t'
+
+// The download mark, inline so it matches every other icon on the site (see
+// ICON_PATHS in ui.js). Buttons put this in front of their label.
+const DOWNLOAD_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M4 20h16"/></svg>'
+
+/**
+ * Points every Install APK control in the markup at APP_APK_URL. The <a> tags
+ * carry the same URL as a plain href so the download works with scripting
+ * off; this is what makes the constant above the only place to change it,
+ * and what keeps the releases link in step.
+ */
+function paintApkLinks() {
+  $$('[data-apk]').forEach(el => {
+    el.href = APP_APK_URL
+    el.target = '_blank'
+    el.rel = 'noopener noreferrer'
+    el.setAttribute('download', '')
+  })
+  $$('[data-releases]').forEach(el => {
+    el.href = APP_RELEASES_URL
+    el.target = '_blank'
+    el.rel = 'noopener noreferrer'
+  })
+}
+
+/**
  * The two surfaces the game actually has: the bot on WhatsApp and the bot on
  * Telegram, both on the same account.
  *
@@ -952,8 +992,9 @@ const APP_RELEASES_URL = 'https://github.com/northernblader-sys/astral-bot/relea
  * the tab opens the group at TELEGRAM_URL, so if that ever stops being true,
  * this entry is the one thing to change.
  *
- * The Android app is still shipped but is no longer one of the two ways in;
- * it is linked from the FAQ instead. APP_RELEASES_URL is used there.
+ * The Android app is still shipped but is no longer one of the two ways in.
+ * It has its own Install APK button in the nav, in the drawer, on the home
+ * page and in the FAQ, all pointing at APP_APK_URL.
  */
 const PLATFORMS = {
   whatsapp: {
@@ -966,6 +1007,9 @@ const PLATFORMS = {
       </a>
       <a class="btn btn-secondary" href="#/leaderboard" data-route="leaderboard">
         <svg class="icon" viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7M12 20V6M17 20v-11"/></svg> See the boards
+      </a>
+      <a class="btn btn-secondary" href="${attr(APP_APK_URL)}" target="_blank" rel="noopener noreferrer" download>
+        ${DOWNLOAD_ICON} Install APK
       </a>`,
   },
   telegram: {
@@ -981,6 +1025,9 @@ const PLATFORMS = {
       </a>
       <a class="btn btn-secondary" href="#/leaderboard" data-route="leaderboard">
         <svg class="icon" viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7M12 20V6M17 20v-11"/></svg> See the boards
+      </a>
+      <a class="btn btn-secondary" href="${attr(APP_APK_URL)}" target="_blank" rel="noopener noreferrer" download>
+        ${DOWNLOAD_ICON} Install APK
       </a>`,
   },
 }
@@ -1100,7 +1147,7 @@ function paintHomeStatic() {
   const faq = $('#homeFaq')
   if (faq) {
     faq.innerHTML = [
-      ['Do I need to install anything?', `Not to start. The whole game runs through chat messages - WhatsApp or Telegram, same account either way. The <a href="${attr(APP_RELEASES_URL)}" target="_blank" rel="noopener noreferrer">Android app</a> is optional and plays the same character, so you can move between them whenever you want.`],
+      ['Do I need to install anything?', `Not to start. The whole game runs through chat messages - WhatsApp or Telegram, same account either way. The Android app is optional and plays the same character, so you can move between them whenever you want: <a href="${attr(APP_APK_URL)}" target="_blank" rel="noopener noreferrer" download>download the APK</a>, or see <a href="${attr(APP_RELEASES_URL)}" target="_blank" rel="noopener noreferrer">every release</a>.`],
       ['Is it free?', `Yes. Premium and gems are optional and only add cosmetics, boosts and battle-pass rewards.`],
       ['How do I sign in here?', "Enter your WhatsApp number and the bot DMs you a 6-digit code from its own number. You'll need to have messaged the bot at least once first."],
       ['Can I play in a group chat?', `Yes - most commands work in groups. Use <code>${esc(prefix)}menu</code> to see what's available.`],
@@ -3198,6 +3245,7 @@ async function boot() {
   })
 
   paintAvatar()
+  paintApkLinks()
 
   // Session first: routes are auth-gated and the nav avatar depends on it.
   if (hasSession()) await refreshSession()
