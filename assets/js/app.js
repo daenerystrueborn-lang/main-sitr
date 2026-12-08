@@ -954,7 +954,7 @@ const APP_RELEASES_URL = 'https://github.com/northernblader-sys/astral-bot/relea
  * APP_RELEASES_URL is kept next to it on purpose: the Drive file is the current
  * build, the releases page is where history and notes live.
  */
-const APP_APK_URL = 'https://drive.usercontent.google.com/download?id=1tr-8s3juLzpiyfMFgzjIBy41GaZI-p_y&export=download&authuser=0'
+const APP_APK_URL = 'https://drive.google.com/file/d/1OYcvHZUOHFw0wvGOuZBlR4w8C9bG4Uyb/view?usp=sharing'
 
 // The download mark, inline so it matches every other icon on the site (see
 // ICON_PATHS in ui.js). Buttons put this in front of their label.
