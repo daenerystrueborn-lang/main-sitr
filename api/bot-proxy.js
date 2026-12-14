@@ -55,11 +55,14 @@ module.exports = async function botImageProxy(req, res) {
 
   let pathname
   try {
-    pathname = decodeURIComponent(incoming.searchParams.get('path') || '')
+    const capturedPath = decodeURIComponent(incoming.searchParams.get('path') || '').trim()
+    // Vercel rewrite captures omit the slash after `/bot-proxy/`, while local
+    // dev requests retain it. Normalize both forms before validating.
+    pathname = capturedPath.startsWith('/') ? capturedPath : `/${capturedPath}`
   } catch {
     return sendError(res, 400, 'Invalid image path')
   }
-  if (!pathname.startsWith('/') || pathname.includes('..') || pathname.includes('\\')
+  if (pathname === '/' || pathname.includes('..') || pathname.includes('\\')
     || pathname.includes('\0') || !isAllowedImagePath(pathname)) {
     return sendError(res, 400, 'Unsupported image path')
   }
