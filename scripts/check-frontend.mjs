@@ -254,6 +254,12 @@ try {
 
   if (badKeys.length) fail(`vercel.json has properties the schema rejects: ${badKeys.join(', ')}`)
   else ok('vercel.json uses only schema-valid properties')
+
+  const mediaProxy = (vercel.rewrites ?? []).some((rewrite) =>
+    rewrite.source === '/bot-proxy/(.*)' && rewrite.destination === '/api/bot-proxy?path=$1')
+  if (!mediaProxy || !fs.existsSync(path.join(ROOT, 'api/bot-proxy.js')))
+    fail('bot image URLs must route through the same-origin /bot-proxy function')
+  else ok('bot image proxy route and serverless handler are wired')
 } catch (err) {
   fail(`vercel.json could not be parsed: ${err.message}`)
 }

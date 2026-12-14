@@ -11,6 +11,10 @@ import http from 'http'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { createRequire } from 'module'
+
+const require = createRequire(import.meta.url)
+const botImageProxy = require('../api/bot-proxy.js')
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = Number(process.env.PORT) || 4321
@@ -31,7 +35,16 @@ const TYPES = {
 }
 
 http.createServer((req, res) => {
-  const url = decodeURIComponent((req.url || '/').split('?')[0])
+  const requestUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
+  if (requestUrl.pathname.startsWith('/bot-proxy/')) {
+    const query = new URLSearchParams(requestUrl.searchParams)
+    query.set('path', requestUrl.pathname.slice('/bot-proxy'.length))
+    req.url = `/api/bot-proxy?${query.toString()}`
+    void botImageProxy(req, res)
+    return
+  }
+
+  const url = decodeURIComponent(requestUrl.pathname)
 // Resolve inside ROOT only - a request for /../.env must not escape.
   const target = path.join(ROOT, path.normalize(url).replace(/^(\.\.[/\\])+/, ''))
   const file = target.startsWith(ROOT) && fs.existsSync(target) && fs.statSync(target).isFile()

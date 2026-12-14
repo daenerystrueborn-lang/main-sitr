@@ -149,24 +149,22 @@ export function imgOf(obj) {
  * same endpoint.
  */
 const AVATAR_KEYS = ['avatarUrl', 'avatarURL', 'avatar_url', 'avatar', 'pfp', 'pfpUrl', 'pfp_url',
-  'defaultAvatarUrl', 'defaultAvatar', 'defaultPfpUrl', 'defaultPfp',
+  'defaultAvatarUrl', 'defaultAvatar', 'defaultPfpUrl', 'defaultPfp', 'selectedPfp', 'selectedPfpUrl',
   'profilePictureUrl', 'profile_picture_url', 'profilePicture', 'profilePic', 'profileImage',
   'pictureUrl', 'picture', 'photoURL', 'photo', 'imageUrl', 'imageURL', 'imagePath', 'image', 'img',
   'thumbnail', 'thumb', 'playerAvatar', 'playerPic', 'userAvatar', 'userpic', 'face', 'portrait', 'iconUrl']
 
 const BANNER_KEYS = ['bannerUrl', 'bannerURL', 'banner_url', 'banner', 'bannerImg',
   'bannerImage', 'bannerImageUrl', 'bannerPath', 'coverUrl', 'coverImage', 'cover',
-  'backgroundUrl', 'backgroundImage', 'background', 'headerImage', 'header']
+  'selectedBanner', 'selectedBannerUrl', 'backgroundUrl', 'backgroundImage', 'background', 'headerImage', 'header']
 
 /**
  * A usable absolute URL for an image that may have arrived relative.
  *
- * The site is static on Vercel while the API runs on the bot's host, so a
- * root-relative path ('/api/images/...') would resolve against the site's
- * own origin and 404. Same treatment imageApi() gives the bot's routes:
- * root-relative paths are pointed at the API base, protocol-relative ones
- * get the page's protocol. Anything that doesn't look like a URL at all
- * (a boolean flag, a number) returns '' rather than being rendered as one.
+ * The site is static on Vercel while the API runs on the bot's host. Bot-owned
+ * /assets, /uploads and image endpoints are rewritten through our same-origin
+ * /bot-proxy function; external CDN links stay direct. Non-URL values (a
+ * boolean flag, a number) return '' rather than being rendered as an image.
  */
 export function absImgUrl(value) {
   // Image fields are sometimes objects (`{ url }`, `{ src }`) rather than a
@@ -181,16 +179,47 @@ export function absImgUrl(value) {
   if (typeof url !== 'string') return ''
   const s = url.trim()
   if (!s) return ''
-  // Accept only image data URLs, absolute HTTP(S), protocol-relative, and
-  // paths. Relative API paths must resolve against the bot, not the static site.
+  // Keep base64 and third-party CDN URLs intact. Bot-hosted media is routed
+  // through the same-origin proxy, which follows the bot's redirects and avoids
+  // browser hotlink/CORS edge cases seen on uploaded PFPs and banners.
   if (/^data:image\//i.test(s)) return s
-  if (/^https?:\/\//i.test(s)) return s
   if (s.startsWith('//')) return `${globalThis.location?.protocol || 'https:'}${s}`
-  // Repo-hosted artwork belongs to the static site; API-relative uploads belong
-  // to the bot service. Keeping those origins distinct prevents silent 404s.
-  if (/^(?:\.\/)?assets\//i.test(s)) return new URL(s.replace(/^\.\//, ''), globalThis.location?.href || '/').href
-  if (s.startsWith('/')) return `${API_BASE}${s}`
-  if (/^(?:\.\/)?(?:api|uploads|images)\//i.test(s)) return `${API_BASE}/${s.replace(/^\.\//, '')}`
+
+  const botOrigin = (() => {
+    try { return API_BASE ? new URL(API_BASE).origin : globalThis.location?.origin || '' }
+    catch { return '' }
+  })()
+  const knownBotHosts = new Set([
+    'astral-bot-production-afb0.up.railway.app',
+    'animeastral.qzz.io',
+    'play.astral.qzz.io',
+  ])
+  const isBotHost = (host) => {
+    try { return knownBotHosts.has(host.toLowerCase()) || Boolean(botOrigin && host.toLowerCase() === new URL(botOrigin).host.toLowerCase()) }
+    catch { return knownBotHosts.has(String(host).toLowerCase()) }
+  }
+  const isBotMediaPath = (path) => /^\/(?:assets|uploads)\//i.test(path)
+    || /^\/api\/images\//i.test(path)
+    || /^\/api\/guilds\/[^/]+\/image(?:\/|$)/i.test(path)
+
+  let parsed
+  try {
+    parsed = /^https?:\/\//i.test(s)
+      ? new URL(s)
+      : new URL(s.replace(/^\.\//, '/'), `${botOrigin || globalThis.location?.origin || 'https://localhost'}/`)
+  } catch { return '' }
+
+  if (isBotHost(parsed.hostname) && isBotMediaPath(parsed.pathname)) {
+    let custom = ''
+    try {
+      if (API_BASE && new URL(API_BASE).origin !== 'https://astral-bot-production-afb0.up.railway.app') {
+        custom = `botBase=${encodeURIComponent(API_BASE)}`
+      }
+    } catch {}
+    const search = [parsed.search.slice(1), custom].filter(Boolean).join('&')
+    return `/bot-proxy${parsed.pathname}${search ? `?${search}` : ''}`
+  }
+  if (/^https?:$/i.test(parsed.protocol)) return parsed.href
   return ''
 }
 
