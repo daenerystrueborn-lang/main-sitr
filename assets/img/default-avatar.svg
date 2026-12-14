@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Default player avatar">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#302713"/><stop offset="1" stop-color="#090806"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1">
+      <stop stop-color="#f7de86"/><stop offset=".55" stop-color="#ddae3c"/><stop offset="1" stop-color="#986817"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="58" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M64 23 94 36v24c0 22-14 36-30 46C48 96 34 82 34 60V36l30-13Z" fill="#17140e" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m48 54 16-13 16 13-5 24-11 10-11-10-5-24Z" fill="url(#gold)" opacity=".92"/>
+  <path d="m53 57 11-9 11 9-3 14H56l-3-14Z" fill="#17140e"/>
+  <path d="m56 79 8-5 8 5-8 8-8-8Z" fill="#ddae3c"/>
+</svg>

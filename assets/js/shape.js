@@ -148,14 +148,15 @@ export function imgOf(obj) {
  * why one group of players showed pictures and another showed none, off the
  * same endpoint.
  */
-const AVATAR_KEYS = ['avatarUrl', 'avatarURL', 'avatar', 'pfp', 'pfpUrl',
-  'profilePicture', 'profilePic', 'profileImage', 'picture', 'photo',
-  'image', 'imageUrl', 'imageURL', 'imagePath', 'img',
-  'thumbnail', 'thumb', 'playerAvatar', 'playerPic', 'userpic', 'face', 'portrait']
+const AVATAR_KEYS = ['avatarUrl', 'avatarURL', 'avatar_url', 'avatar', 'pfp', 'pfpUrl', 'pfp_url',
+  'defaultAvatarUrl', 'defaultAvatar', 'defaultPfpUrl', 'defaultPfp',
+  'profilePictureUrl', 'profile_picture_url', 'profilePicture', 'profilePic', 'profileImage',
+  'pictureUrl', 'picture', 'photoURL', 'photo', 'imageUrl', 'imageURL', 'imagePath', 'image', 'img',
+  'thumbnail', 'thumb', 'playerAvatar', 'playerPic', 'userAvatar', 'userpic', 'face', 'portrait', 'iconUrl']
 
-const BANNER_KEYS = ['bannerUrl', 'bannerURL', 'banner', 'bannerImg',
-  'bannerImage', 'bannerImageUrl', 'bannerPath', 'cover', 'coverImage',
-  'coverUrl', 'background', 'backgroundImage', 'header', 'headerImage']
+const BANNER_KEYS = ['bannerUrl', 'bannerURL', 'banner_url', 'banner', 'bannerImg',
+  'bannerImage', 'bannerImageUrl', 'bannerPath', 'coverUrl', 'coverImage', 'cover',
+  'backgroundUrl', 'backgroundImage', 'background', 'headerImage', 'header']
 
 /**
  * A usable absolute URL for an image that may have arrived relative.
@@ -167,23 +168,63 @@ const BANNER_KEYS = ['bannerUrl', 'bannerURL', 'banner', 'bannerImg',
  * get the page's protocol. Anything that doesn't look like a URL at all
  * (a boolean flag, a number) returns '' rather than being rendered as one.
  */
-export function absImgUrl(url) {
+export function absImgUrl(value) {
+  // Image fields are sometimes objects (`{ url }`, `{ src }`) rather than a
+  // string. Unwrap only known URL properties and cap the walk to avoid cycles.
+  let url = value
+  for (let depth = 0; depth < 4 && url && typeof url === 'object'; depth++) {
+    const next = ['url', 'src', 'href', 'imageUrl', 'avatarUrl', 'path', 'image', 'data']
+      .map((key) => url[key]).find((candidate) => candidate != null && candidate !== '')
+    if (next == null || next === url) return ''
+    url = next
+  }
   if (typeof url !== 'string') return ''
   const s = url.trim()
-  if (!/^(?:https?:)?\/\/|^data:|^\//.test(s)) return ''
-  if (s.startsWith('//')) return `${location.protocol}${s}`
+  if (!s) return ''
+  // Accept only image data URLs, absolute HTTP(S), protocol-relative, and
+  // paths. Relative API paths must resolve against the bot, not the static site.
+  if (/^data:image\//i.test(s)) return s
+  if (/^https?:\/\//i.test(s)) return s
+  if (s.startsWith('//')) return `${globalThis.location?.protocol || 'https:'}${s}`
+  // Repo-hosted artwork belongs to the static site; API-relative uploads belong
+  // to the bot service. Keeping those origins distinct prevents silent 404s.
+  if (/^(?:\.\/)?assets\//i.test(s)) return new URL(s.replace(/^\.\//, ''), globalThis.location?.href || '/').href
   if (s.startsWith('/')) return `${API_BASE}${s}`
-  return s
+  if (/^(?:\.\/)?(?:api|uploads|images)\//i.test(s)) return `${API_BASE}/${s.replace(/^\.\//, '')}`
+  return ''
+}
+
+/** Image URL keys can be nested under account/player/profile wrappers. */
+function findPlayerImage(player, keys) {
+  const visited = new Set()
+  function visit(value, depth) {
+    if (!value || typeof value !== 'object' || depth > 4 || visited.has(value)) return ''
+    visited.add(value)
+    for (const key of keys) {
+      if (!has(value, key) || value[key] == null || value[key] === '') continue
+      const found = absImgUrl(value[key])
+      if (found) return found
+    }
+    // Walk wrappers and nested profile objects without assuming one API shape.
+    for (const [key, child] of Object.entries(value)) {
+      if (child && typeof child === 'object' && !Array.isArray(child)) {
+        const found = visit(child, depth + 1)
+        if (found) return found
+      }
+    }
+    return ''
+  }
+  return visit(player, 0)
 }
 
 /** The player's profile picture, as a URL that can go straight into <img src>. */
 export function avatarOf(player) {
-  return absImgUrl(pick(player, AVATAR_KEYS))
+  return findPlayerImage(player, AVATAR_KEYS)
 }
 
 /** The player's banner, as a URL that can go straight into a background-image. */
 export function bannerOf(player) {
-  return absImgUrl(pick(player, BANNER_KEYS))
+  return findPlayerImage(player, BANNER_KEYS)
 }
 
 /**
