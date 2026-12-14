@@ -4,6 +4,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/bot-proxy/(.*)",
+      "destination": "/api/bot-proxy?path=$1"
+    },
+    {
       "source": "/((?!assets/|favicon|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }

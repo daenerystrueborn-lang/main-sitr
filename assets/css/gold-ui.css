@@ -541,9 +541,10 @@ input.ck[type="checkbox"]:checked::after{
   position:relative;
   z-index:0;
 }
+.pd-banner-media{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;}
 .pd-banner::before{
   content:"";
-  position:absolute;inset:0;
+  position:absolute;inset:0;z-index:1;
   background-image:repeating-linear-gradient(115deg,rgba(255 255 255 / 5%) 0 2px,transparent 2px 14px);
   pointer-events:none;
 }
@@ -643,9 +644,10 @@ input.ck[type="checkbox"]:checked::after{
   background:linear-gradient(165deg,#171512 0%,#0B0A09 100%);
   overflow:hidden;
 }
+.profile-banner-media{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;}
 .profile-banner::before{
   content:"";
-  position:absolute;inset:0;
+  position:absolute;inset:0;z-index:1;
   background-image:repeating-linear-gradient(115deg,rgba(255 255 255 / 5%) 0 2px,transparent 2px 14px);
   pointer-events:none;
 }
@@ -668,6 +670,8 @@ input.ck[type="checkbox"]:checked::after{
 }
 .profile-pfp img{width:100%;height:100%;object-fit:cover;display:block;}
 .av-default{object-fit:cover;}
+.img-upload-preview{position:relative;overflow:hidden;}
+.img-upload-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .profile-status{
   width:20px;height:20px;
   border-radius:50%;

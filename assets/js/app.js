@@ -1178,6 +1178,33 @@ function avatarMediaHtml(url, name) {
     <span class="av-fb" style="display:none">${monogram}</span>`
 }
 
+const attemptedAvatarHydration = new Set()
+
+/**
+ * The bot omits PFPs from many leaderboard rows. The reference client fills
+ * those in by looking up the public player record for missing top rows; do the
+ * same here, without blocking the first paint or repeating failed lookups.
+ */
+async function hydrateLeaderboardAvatars(rows) {
+  const targets = rows.slice(0, 15).filter((row) => row?.uid && !String(row.uid).startsWith('row_')
+    && !avatarOf(row) && !attemptedAvatarHydration.has(String(row.uid)))
+  if (!targets.length) return rows
+
+  await Promise.allSettled(targets.map(async (row) => {
+    const uid = String(row.uid)
+    attemptedAvatarHydration.add(uid)
+    try {
+      const response = await api.player(uid)
+      const player = response?.player ?? response?.data?.player ?? response
+      const avatar = avatarOf(player)
+      if (avatar) row.avatarUrl = avatar
+    } catch {
+      attemptedAvatarHydration.delete(uid)
+    }
+  }))
+  return rows
+}
+
 function rowHtml(r) {
   const rankClass = r.position <= 3 ? ` top${r.position}` : ''
   const you = state.me && r.uid === state.me.uid ? ' is-you' : ''
@@ -1253,9 +1280,23 @@ async function showBoard(key, { force = false } = {}) {
     }
   }
 
-  paintBoardRows(state.lbRows)
+  const rows = state.lbRows
+  paintBoardRows(rows)
   const search = $('#lbSearch')
   if (search?.value) filterBoard(search.value)
+
+  // Paint immediately, then replace fallback avatars as the public player
+  // lookups complete. Only hydrate the first 15 visible leaders to keep this
+  // lightweight; the image URLs are kept in the board cache afterward.
+  void hydrateLeaderboardAvatars(rows).then((hydrated) => {
+    if (state.board !== key || state.lbRows !== rows) return
+    data.rows = hydrated
+    state.boardCache.set(key, data)
+    state.lbRows = hydrated
+    const currentSearch = $('#lbSearch')
+    if (currentSearch?.value) filterBoard(currentSearch.value)
+    else paintBoardRows(hydrated)
+  })
 }
 
 function paintBoardRows(rows) {
@@ -1315,7 +1356,7 @@ function playerDetailHtml({ player: p, rankings, isSelf }) {
       </div>`).join('')
 
   return `
-    <div class="pd-banner"${banner ? ` style="background-image:url('${attr(banner)}')"` : ''}></div>
+    <div class="pd-banner">${banner ? `<img class="pd-banner-media" src="${attr(banner)}" alt="" aria-hidden="true" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}</div>
 
     <div class="pd-head">
       <div class="pd-avatar">${avatarMediaHtml(avatar, p.name)}</div>
@@ -2289,7 +2330,7 @@ async function loadProfile() {
   const inv = state.inv.map((i, idx) => itemCard(i, { attrs: `data-item="${attr(String(idx))}"` })).join('')
 
   host.innerHTML = `
-    <div class="profile-banner"${bannerOf(p) ? ` style="background-image:url('${attr(bannerOf(p))}');background-size:cover;background-position:center;"` : ''}></div>
+    <div class="profile-banner">${bannerOf(p) ? `<img class="profile-banner-media" src="${attr(bannerOf(p))}" alt="" aria-hidden="true" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}</div>
 
     <div class="profile-head-row">
       <div class="profile-pfp-wrap">
@@ -2495,10 +2536,10 @@ async function loadSettings() {
       <p class="group-hint">How you appear on the leaderboard and to other players.</p>
 
       <div class="img-upload" id="bannerUpload">
-        <div class="img-upload-preview banner${bannerOf(p) ? '' : ' is-empty'}"
-             id="bannerPreview"
-             ${bannerOf(p) ? `style="background-image:url('${attr(bannerOf(p))}')"` : ''}>
-          ${bannerOf(p) ? '' : '<span>No banner yet</span>'}
+        <div class="img-upload-preview banner${bannerOf(p) ? '' : ' is-empty'}" id="bannerPreview">
+          ${bannerOf(p)
+            ? `<img src="${attr(bannerOf(p))}" alt="" aria-hidden="true" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`
+            : '<span>No banner yet</span>'}
         </div>
         <div class="img-upload-meta">
           <label for="bannerInput">Banner</label>
@@ -2518,10 +2559,10 @@ async function loadSettings() {
       </div>
 
       <div class="img-upload" id="pfpUpload">
-        <div class="img-upload-preview avatar${avatarOf(p) ? '' : ' is-empty'}"
-             id="pfpPreview"
-             ${avatarOf(p) ? `style="background-image:url('${attr(avatarOf(p))}')"` : ''}>
-          ${avatarOf(p) ? '' : `<span>${esc(initials(p.name))}</span>`}
+        <div class="img-upload-preview avatar${avatarOf(p) ? '' : ' is-empty'}" id="pfpPreview">
+          ${avatarOf(p)
+            ? `<img src="${attr(avatarOf(p))}" alt="" aria-hidden="true" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`
+            : `<span>${esc(initials(p.name))}</span>`}
         </div>
         <div class="img-upload-meta">
           <label for="pfpInput">Profile picture</label>
