@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Astral Battle Crest</title>
+  <desc id="desc">A gold astral sword and shield framed by crossed blades.</desc>
+  <defs>
+    <radialGradient id="field" cx="34%" cy="24%" r="82%">
+      <stop offset="0" stop-color="#302510"/>
+      <stop offset=".58" stop-color="#15120c"/>
+      <stop offset="1" stop-color="#070706"/>
+    </radialGradient>
+    <linearGradient id="gold" x1=".16" y1=".08" x2=".85" y2=".95">
+      <stop offset="0" stop-color="#fff0a6"/>
+      <stop offset=".3" stop-color="#f2ce63"/>
+      <stop offset=".68" stop-color="#d69d2d"/>
+      <stop offset="1" stop-color="#986314"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4bd"/>
+      <stop offset=".48" stop-color="#f1ce69"/>
+      <stop offset="1" stop-color="#b4771c"/>
+    </linearGradient>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <circle cx="256" cy="256" r="246" fill="url(#field)"/>
+  <circle cx="256" cy="256" r="239" fill="none" stroke="url(#gold)" stroke-width="9"/>
+  <circle cx="256" cy="256" r="222" fill="none" stroke="#e7bd54" stroke-opacity=".2" stroke-width="2"/>
+
+  <!-- Crossed blades: a compact battle silhouette that stays legible at icon size. -->
+  <g fill="url(#blade)" stroke="#5f4316" stroke-width="5" stroke-linejoin="round">
+    <g transform="rotate(-43 256 256)">
+      <path d="M256 66 294 205 256 236 218 205Z"/>
+      <path d="M215 222 297 222 309 242 203 242Z"/>
+      <path d="M241 239 271 239 271 324 241 324Z"/>
+      <path d="M256 326 277 350 256 375 235 350Z"/>
+    </g>
+    <g transform="rotate(43 256 256)">
+      <path d="M256 66 294 205 256 236 218 205Z"/>
+      <path d="M215 222 297 222 309 242 203 242Z"/>
+      <path d="M241 239 271 239 271 324 241 324Z"/>
+      <path d="M256 326 277 350 256 375 235 350Z"/>
+    </g>
+  </g>
+
+  <!-- Shield masks the crossing and gives the mark a strong central silhouette. -->
+  <path d="M256 103 354 145 343 282c-7 63-42 103-87 133-45-30-80-70-87-133l-11-137Z"
+        fill="#100e09" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M256 121 338 156l-9 122c-6 51-31 84-73 113-42-29-67-62-73-113l-9-122Z"
+        fill="none" stroke="#f7df8a" stroke-opacity=".24" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Upright astral sword. -->
+  <path d="M256 145 289 252 256 236 223 252Z" fill="url(#blade)" stroke="#f8e08c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M256 163v70" stroke="#fff4c2" stroke-opacity=".68" stroke-width="4" stroke-linecap="round"/>
+  <path d="M204 267 308 267 292 285 220 285Z" fill="url(#gold)" stroke="#6e4b18" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M247 283h18v62h-18z" fill="url(#gold)" stroke="#6e4b18" stroke-width="4"/>
+  <path d="m256 349 22 23-22 22-22-22Z" fill="url(#gold)" stroke="#6e4b18" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M248 299h16M248 312h16M248 325h16" stroke="#fff0a6" stroke-opacity=".72" stroke-width="3"/>
+
+  <!-- Four-point star locks the sword into the Astral identity. -->
+  <path d="m256 224 11 24 24 8-24 11-11 24-11-24-24-11 24-8Z" fill="#fff0a6" stroke="#a8751c" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="256" cy="267" r="5" fill="#fff8d8"/>
+</svg>

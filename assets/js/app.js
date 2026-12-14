@@ -1178,31 +1178,124 @@ function avatarMediaHtml(url, name) {
     <span class="av-fb" style="display:none">${monogram}</span>`
 }
 
-const attemptedAvatarHydration = new Set()
+const publicPlayerResponseCache = new Map()
+const publicPlayerRequests = new Map()
+const avatarHydrationQueue = []
+const queuedAvatarUids = new Set()
+let avatarHydrationInFlight = 0
+let leaderboardAvatarObserver = null
+const MAX_PARALLEL_AVATAR_LOOKUPS = 2
 
-/**
- * The bot omits PFPs from many leaderboard rows. The reference client fills
- * those in by looking up the public player record for missing top rows; do the
- * same here, without blocking the first paint or repeating failed lookups.
- */
-async function hydrateLeaderboardAvatars(rows) {
-  const targets = rows.slice(0, 15).filter((row) => row?.uid && !String(row.uid).startsWith('row_')
-    && !avatarOf(row) && !attemptedAvatarHydration.has(String(row.uid)))
-  if (!targets.length) return rows
+function publicPlayerRecord(response) {
+  return response?.player ?? response?.data?.player ?? response?.data ?? response
+}
 
-  await Promise.allSettled(targets.map(async (row) => {
-    const uid = String(row.uid)
-    attemptedAvatarHydration.add(uid)
-    try {
-      const response = await api.player(uid)
-      const player = response?.player ?? response?.data?.player ?? response
-      const avatar = avatarOf(player)
-      if (avatar) row.avatarUrl = avatar
-    } catch {
-      attemptedAvatarHydration.delete(uid)
+/** Share one public-profile request between lazy row hydration and modal clicks. */
+function fetchPublicPlayer(uid) {
+  const key = String(uid ?? '')
+  if (!key) return Promise.reject(new Error('Missing player id'))
+  if (publicPlayerResponseCache.has(key)) return Promise.resolve(publicPlayerResponseCache.get(key))
+  if (publicPlayerRequests.has(key)) return publicPlayerRequests.get(key)
+
+  const request = api.player(key).then((response) => {
+    publicPlayerResponseCache.set(key, response)
+    return response
+  }).finally(() => publicPlayerRequests.delete(key))
+  publicPlayerRequests.set(key, request)
+  return request
+}
+
+/** Store the public image URLs back on matching leaderboard rows and repaint only those avatars. */
+function applyPublicPlayerMedia(uid, response) {
+  const player = publicPlayerRecord(response)
+  const avatar = avatarOf(player)
+  const banner = bannerOf(player)
+  if (!avatar && !banner) return
+
+  const matchingRows = new Set()
+  for (const board of state.boardCache.values()) {
+    for (const row of board?.rows ?? []) {
+      if (String(row.uid) === String(uid)) matchingRows.add(row)
     }
-  }))
-  return rows
+  }
+  for (const row of state.lbRows) {
+    if (String(row.uid) === String(uid)) matchingRows.add(row)
+  }
+
+  for (const row of matchingRows) {
+    if (avatar && !avatarOf(row)) row.avatarUrl = avatar
+    if (banner && !bannerOf(row)) row.bannerUrl = banner
+    const node = $$('#lbList .lb-row').find((el) => el.dataset.uid === String(uid))
+    const host = node?.querySelector('.lb-avatar')
+    if (host && avatar) host.innerHTML = avatarMediaHtml(avatar, row.name)
+  }
+}
+
+function pumpAvatarHydrationQueue() {
+  while (avatarHydrationInFlight < MAX_PARALLEL_AVATAR_LOOKUPS && avatarHydrationQueue.length) {
+    const row = avatarHydrationQueue.shift()
+    const uid = String(row?.uid ?? '')
+    queuedAvatarUids.delete(uid)
+    if (!uid || uid.startsWith('row_') || avatarOf(row)) continue
+
+    avatarHydrationInFlight += 1
+    void fetchPublicPlayer(uid)
+      .then((response) => applyPublicPlayerMedia(uid, response))
+      .catch(() => {})
+      .finally(() => {
+        avatarHydrationInFlight -= 1
+        pumpAvatarHydrationQueue()
+      })
+  }
+}
+
+function queueAvatarHydration(row) {
+  const uid = String(row?.uid ?? '')
+  if (!uid || uid.startsWith('row_') || avatarOf(row)) return
+  const cached = publicPlayerResponseCache.get(uid)
+  if (cached) {
+    applyPublicPlayerMedia(uid, cached)
+    return
+  }
+  if (queuedAvatarUids.has(uid) || publicPlayerRequests.has(uid)) return
+  queuedAvatarUids.add(uid)
+  avatarHydrationQueue.push(row)
+  pumpAvatarHydrationQueue()
+}
+
+/** Load avatars as rows approach the viewport, not 15 requests all at once. */
+function observeLeaderboardAvatars() {
+  const list = $('#lbList')
+  if (!list) return
+  leaderboardAvatarObserver?.disconnect()
+  leaderboardAvatarObserver = null
+
+  const rendered = $$('#lbList .lb-row')
+  if (!('IntersectionObserver' in window)) {
+    rendered.slice(0, 25).forEach((node) => {
+      const row = state.lbRows.find((candidate) => String(candidate.uid) === node.dataset.uid)
+      if (row) queueAvatarHydration(row)
+    })
+    return
+  }
+
+  leaderboardAvatarObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      leaderboardAvatarObserver.unobserve(entry.target)
+      const uid = entry.target.dataset.uid
+      const row = state.lbRows.find((candidate) => String(candidate.uid) === uid)
+      if (row) queueAvatarHydration(row)
+    }
+  }, { root: null, rootMargin: '420px 0px' })
+
+  for (const node of rendered) {
+    const row = state.lbRows.find((candidate) => String(candidate.uid) === node.dataset.uid)
+    if (!row || avatarOf(row)) continue
+    const cached = publicPlayerResponseCache.get(String(row.uid))
+    if (cached) applyPublicPlayerMedia(row.uid, cached)
+    else leaderboardAvatarObserver.observe(node)
+  }
 }
 
 function rowHtml(r) {
@@ -1280,23 +1373,9 @@ async function showBoard(key, { force = false } = {}) {
     }
   }
 
-  const rows = state.lbRows
-  paintBoardRows(rows)
+  paintBoardRows(state.lbRows)
   const search = $('#lbSearch')
   if (search?.value) filterBoard(search.value)
-
-  // Paint immediately, then replace fallback avatars as the public player
-  // lookups complete. Only hydrate the first 15 visible leaders to keep this
-  // lightweight; the image URLs are kept in the board cache afterward.
-  void hydrateLeaderboardAvatars(rows).then((hydrated) => {
-    if (state.board !== key || state.lbRows !== rows) return
-    data.rows = hydrated
-    state.boardCache.set(key, data)
-    state.lbRows = hydrated
-    const currentSearch = $('#lbSearch')
-    if (currentSearch?.value) filterBoard(currentSearch.value)
-    else paintBoardRows(hydrated)
-  })
 }
 
 function paintBoardRows(rows) {
@@ -1305,6 +1384,7 @@ function paintBoardRows(rows) {
   list.innerHTML = rows.length
     ? rows.map(rowHtml).join('')
     : emptyState('rank', 'Nothing here yet', 'Play a few rounds and this board fills up.')
+  observeLeaderboardAvatars()
 }
 
 function filterBoard(query) {
@@ -1316,6 +1396,7 @@ function filterBoard(query) {
   list.innerHTML = hits.length
     ? hits.map(rowHtml).join('')
     : emptyState('info', 'No match', `Nobody on this board is called "${query.trim()}".`)
+  observeLeaderboardAvatars()
 }
 
 /* ─────────────────────── player detail (modal) ────────────────────────── */
@@ -1329,7 +1410,8 @@ const BOARD_LABELS = {
 async function openPlayer(uid) {
   openModal(`<div style="padding:6px">${skeletonRows(4)}</div>`)
   try {
-    const out = await api.player(uid)
+    const out = await fetchPublicPlayer(uid)
+    applyPublicPlayerMedia(uid, out)
     openModal(playerDetailHtml(out))
   } catch (err) {
     openModal(emptyState('warning', 'Player unavailable', err?.message ?? 'That profile could not be loaded.'))

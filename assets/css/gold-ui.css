@@ -46,14 +46,13 @@
 
   /* Keep names in the same clean, readable sans-serif as the rest of the UI.
      Space Grotesk remains available for numerals. */
-  --gu-font:'Outfit','Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --gu-display:'Outfit','Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gu-font:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gu-display:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 
 /* ── 2. base & type ─────────────────────────────────────────────────────── */
 
-/* The pack's body: Outfit, on the deep black with a warm lift at the top.
-   The site's own background ramp is kept; only the typeface moves. */
+/* The pack's body: a clean system sans, on the deep black with a warm lift. */
 body{
   font-family:var(--gu-font);
   -webkit-font-smoothing:antialiased;
@@ -1325,4 +1324,71 @@ input.ck[type="checkbox"]:checked::after{
   #view-profile .profile-pfp-wrap{width:68px;height:68px;margin-top:-32px;}
   #view-profile .profile-pfp{width:68px;height:68px;font-size:22px;}
   #view-profile .profile-info h2{font-size:16px;}
+}
+
+/* ── brand artwork and narrow shop layout ──────────────────────────────── */
+.brand-mark-img{
+  display:block;
+  width:100%;height:100%;
+  padding:2px;
+  object-fit:contain;
+  border-radius:50%;
+}
+
+@media (max-width:560px){
+  #view-shop .grid-4{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  #view-shop .shop-card{min-width:0;padding:9px;}
+  #view-shop .shop-card .item-card-name{font-size:11.5px;line-height:1.3;}
+  #view-shop .shop-card .shop-price{gap:4px;font-size:11px;}
+  #view-shop .shop-card .btn{min-height:34px;padding:7px 9px;font-size:11.5px;}
+}
+
+/* ── season hero: legible title, cinematic scale ─────────────────────── */
+@media (min-width:821px){
+  #view-season .season-hero{
+    min-height:clamp(540px,72svh,720px);
+    padding:clamp(132px,15vh,176px) 24px clamp(92px,11vh,132px);
+  }
+  #view-season .season-hero>.season-hero-veil{
+    background:linear-gradient(180deg,rgb(4 4 3 / 42%) 0%,rgb(4 4 3 / 58%) 44%,rgb(4 4 3 / 76%) 74%,#040403 100%);
+  }
+  #view-season .season-hero>.hero-inner{
+    width:min(100%,1040px);
+    max-width:1040px;
+    margin-inline:auto;
+    transform:translateY(-4px);
+  }
+  #view-season .season-hero .hero-badge{
+    margin-bottom:22px;
+    padding:7px 16px;
+    font-size:12px;
+    letter-spacing:.025em;
+  }
+  #view-season .season-hero h1#seasonName{
+    max-width:1040px;
+    margin:0 auto 20px;
+    font-size:clamp(48px,5.2vw,76px);
+    font-weight:800;
+    line-height:1.04;
+    letter-spacing:-.04em;
+    text-wrap:balance;
+    background:linear-gradient(180deg,#fff5d5 0%,#f3d276 54%,#d5a63e 100%);
+    background-size:100% 100%;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:none;
+    text-shadow:0 2px 20px rgb(0 0 0 / 40%);
+  }
+  #view-season .season-hero .hero-inner p{
+    max-width:660px;
+    margin:0 auto;
+    color:rgb(250 247 239 / 92%);
+    font-size:clamp(16px,1.35vw,19px);
+    line-height:1.7;
+    text-shadow:0 2px 16px rgb(0 0 0 / 78%);
+  }
 }
