@@ -1159,19 +1159,23 @@ function paintHomeStatic() {
 /* ───────────────────────────── page: leaderboard ──────────────────────── */
 
 /**
- * An avatar that degrades gracefully: if the image fails to load (dead URL,
- * host that won't serve it, blank placeholder), the img hides itself and the
- * player's initials show in its place - the same contract mediaEl() gives
- * character images. A URL that comes back unusable is indistinguishable from
- * no picture at the render layer, and without this the slot rendered as a
- * blank box with the initials hidden behind the failed <img>.
+ * Shared avatar renderer for boards, player details, the profile, and nav.
+ * Prefer the player's image, then a local themed default, then initials if
+ * neither image is available. A broken remote image never leaves a blank slot.
  */
 function avatarMediaHtml(url, name) {
   const monogram = esc(initials(name))
-  if (!url) return monogram
-  const fb = `<span class="av-fb" style="display:none">${monogram}</span>`
-  return `<img src="${attr(url)}" alt="" loading="lazy" referrerpolicy="no-referrer"
-              onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">${fb}`
+  const defaultAvatar = '/assets/img/default-avatar.svg'
+  const initial = url
+    ? `<img src="${attr(url)}" alt="" loading="lazy" referrerpolicy="no-referrer"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
+    : ''
+  // Always provide a visible image (custom pfp, then the site's branded
+  // default); initials remain the final fallback if either image is unavailable.
+  return `${initial}<img class="av-default" src="${defaultAvatar}" alt="" loading="lazy"
+    ${url ? 'style="display:none"' : ''}
+    onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+    <span class="av-fb" style="display:none">${monogram}</span>`
 }
 
 function rowHtml(r) {

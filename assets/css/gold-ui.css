@@ -44,10 +44,10 @@
   --gu-ink:#F4EFE4;
   --gu-muted:#9A9283;
 
-  /* The pack's base type. Outfit is the pack's UI face; Cinzel Decorative
-     is its display face for names. Space Grotesk stays for numerals. */
+  /* Keep names in the same clean, readable sans-serif as the rest of the UI.
+     Space Grotesk remains available for numerals. */
   --gu-font:'Outfit','Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --gu-display:'Cinzel Decorative','Space Grotesk',serif;
+  --gu-display:'Outfit','Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 
 /* ── 2. base & type ─────────────────────────────────────────────────────── */
@@ -667,6 +667,7 @@ input.ck[type="checkbox"]:checked::after{
   box-shadow:0 8px 24px rgb(0 0 0 / 50%);
 }
 .profile-pfp img{width:100%;height:100%;object-fit:cover;display:block;}
+.av-default{object-fit:cover;}
 .profile-status{
   width:20px;height:20px;
   border-radius:50%;
@@ -1214,3 +1215,110 @@ input.ck[type="checkbox"]:checked::after{
    existing transitions, which the site's own reduced-motion rules already
    handle. Nothing here needs a lite-mode exception: every rule above is
    paint, not motion. */
+
+/* ── 26. compact, non-overlapping phone layouts ───────────────────────────
+   Keep the desktop rhythm above 760px. On phones, remove the desktop page
+   offset, let every column shrink intentionally, and give the profile header
+   its own two-column layout so buttons never collide with the name/avatar. */
+@media (max-width:760px){
+  .view,
+  .view > .page,
+  .view .page,
+  .view .section,
+  .view .card,
+  .view [class*="grid"]{
+    min-width:0;
+    max-width:100%;
+  }
+  .view.active{padding-bottom:82px;}
+  .page{
+    width:100%;
+    padding:14px 14px 26px;
+  }
+  .view .page[style*="padding-top"]{padding-top:14px!important;}
+  .section{padding:28px 0;}
+  .section-head{align-items:flex-start;gap:9px;margin-bottom:14px;}
+  .section-head h2{font-size:clamp(19px,5vw,23px);line-height:1.2;}
+  .section-head p{line-height:1.4;}
+  .card{padding:14px;border-radius:16px;}
+  .grid-4,.grid-3,.grid-2{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr));
+    gap:11px;
+  }
+  .stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .stat-pill{min-width:0;padding:12px;border-radius:14px;}
+  .stat-pill .value{font-size:clamp(18px,5vw,24px);}
+  .pricing-grid{grid-template-columns:minmax(0,1fr);gap:12px;}
+  .lb-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+  .lb-toolbar .tab-row{width:100%;min-width:0;}
+  .tab-row{gap:2px;margin-bottom:12px;}
+  .tab-btn{padding:9px 11px;font-size:12px;}
+  .lb-list{min-width:0;padding:4px;border-radius:14px;}
+  .lb-row{gap:8px;padding:10px 8px;}
+  .lb-rank{width:20px;flex:0 0 20px;font-size:12px;}
+  .lb-avatar{width:32px;height:32px;}
+  .lb-name{font-size:12px;}
+  .lb-name .sub{line-height:1.35;overflow-wrap:anywhere;}
+  .lb-score{max-width:27%;font-size:11px;overflow-wrap:anywhere;text-align:right;}
+  .auth-wrap{min-height:0;padding:22px 14px 28px;}
+  .auth-card{padding:20px 16px;border-radius:18px;}
+  .site-footer{padding:30px 16px 22px;margin-top:24px;}
+  .site-footer-top{gap:20px;padding-bottom:22px;}
+  .toast-wrap{bottom:calc(88px + env(safe-area-inset-bottom,0px));}
+
+  /* Profile: one compact header row, no flex wrapping between the avatar,
+     identity, and action buttons. The banner stays proportionate on narrow
+     phones rather than consuming a quarter of the screen. */
+  #view-profile .page{padding:14px 14px 26px!important;}
+  #view-profile .profile-banner{
+    height:clamp(118px,34vw,156px);
+    margin-top:0;
+    border-radius:15px;
+  }
+  #view-profile .profile-head-row{
+    display:grid;
+    grid-template-columns:76px minmax(0,1fr);
+    align-items:start;
+    gap:10px;
+    margin-top:12px;
+  }
+  #view-profile .profile-pfp-wrap{
+    grid-column:1;grid-row:1;
+    width:76px;height:76px;
+    margin-top:-36px;
+  }
+  #view-profile .profile-pfp{
+    width:76px;height:76px;
+    border-width:4px;
+    font-size:25px;
+  }
+  #view-profile .profile-status{right:2px;bottom:2px;width:17px;height:17px;border-width:3px;}
+  #view-profile .profile-info-row{
+    grid-column:2;grid-row:1;
+    display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+    min-width:0;gap:9px;padding:0;
+  }
+  #view-profile .profile-info{width:100%;min-width:0;flex:0 1 auto;}
+  #view-profile .profile-info h2{
+    display:flex;align-items:center;gap:5px;
+    min-width:0;font-size:clamp(16px,4.5vw,20px);line-height:1.2;
+  }
+  #view-profile .profile-name-text{min-width:0;overflow-wrap:anywhere;}
+  #view-profile .profile-info .handle{font-size:11.5px;line-height:1.35;overflow-wrap:anywhere;}
+  #view-profile .profile-actions{width:100%;gap:6px;flex-wrap:wrap;}
+  #view-profile .profile-actions .btn{min-height:34px;padding:7px 11px;font-size:12px;}
+  #view-profile .profile-head-row + .section{margin-top:18px;}
+}
+
+@media (max-width:420px){
+  .page{padding-inline:12px;}
+  .view .page[style*="padding-top"]{padding-top:12px!important;}
+  .section{padding:24px 0;}
+  .card{padding:12px;}
+  .grid-4,.grid-3,.grid-2{grid-template-columns:minmax(0,1fr);}
+  #view-profile .page{padding-inline:12px!important;}
+  #view-profile .profile-head-row{grid-template-columns:68px minmax(0,1fr);gap:9px;}
+  #view-profile .profile-pfp-wrap{width:68px;height:68px;margin-top:-32px;}
+  #view-profile .profile-pfp{width:68px;height:68px;font-size:22px;}
+  #view-profile .profile-info h2{font-size:16px;}
+}
