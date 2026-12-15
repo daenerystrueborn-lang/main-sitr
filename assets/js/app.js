@@ -941,20 +941,15 @@ function ensureMeta() {
 
 /* ─────────────────────────────── page: home ───────────────────────────── */
 
-const APP_RELEASES_URL = 'https://github.com/northernblader-sys/astral-bot/releases/latest'
-
 /**
- * The APK players actually install. Owner-supplied Google Drive file, so it is
- * the same binary behind every "Install APK" button on the site - the nav pill,
+ * The APK players actually install. This URL is shared by every "Install APK"
+ * button on the site - the nav pill,
  * the drawer link, the home card and the FAQ all read this one constant.
  *
  * Keep the owner-supplied download URL intact so every install control points
  * to the same APK.
- *
- * APP_RELEASES_URL is kept next to it on purpose: the Drive file is the current
- * build, the releases page is where history and notes live.
  */
-const APP_APK_URL = 'http://drive.usercontent.google.com/download?id=1yRz4Sqao0a9Q94dA_NUuBrX8n3PlKvgP&export=download&authuser=0'
+const APP_APK_URL = 'https://download1475.mediafire.com/ltouggwf2qcg8gZ3HYZMwDHtvXC1OFKf6bQziONDZxY6XQHWiKqP-Gd-9GMu0Xp_r2lMI3fpWLHI_n4DUck4Zc-OJ2621ZCLirO-I_TynzOx0JoSijBzW4qqLukclFdC_LbsgMdWIvQSMox7Oek_5PJSQa5cNG5lZ59dTKTV9c5L/rme7t8erg6lmiz6/app-release-signed.apk'
 
 // The download mark, inline so it matches every other icon on the site (see
 // ICON_PATHS in ui.js). Buttons put this in front of their label.
@@ -964,7 +959,6 @@ const DOWNLOAD_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
  * Points every Install APK control in the markup at APP_APK_URL. The <a> tags
  * carry the same URL as a plain href so the download works with scripting
  * off; this is what makes the constant above the only place to change it,
- * and what keeps the releases link in step.
  */
 function paintApkLinks() {
   $$('[data-apk]').forEach(el => {
@@ -972,11 +966,6 @@ function paintApkLinks() {
     el.target = '_blank'
     el.rel = 'noopener noreferrer'
     el.setAttribute('download', '')
-  })
-  $$('[data-releases]').forEach(el => {
-    el.href = APP_RELEASES_URL
-    el.target = '_blank'
-    el.rel = 'noopener noreferrer'
   })
 }
 
@@ -1144,7 +1133,7 @@ function paintHomeStatic() {
   const faq = $('#homeFaq')
   if (faq) {
     faq.innerHTML = [
-      ['Do I need to install anything?', `Not to start. The whole game runs through chat messages - WhatsApp or Telegram, same account either way. The Android app is optional and plays the same character, so you can move between them whenever you want: <a href="${attr(APP_APK_URL)}" target="_blank" rel="noopener noreferrer" download>download the APK</a>, or see <a href="${attr(APP_RELEASES_URL)}" target="_blank" rel="noopener noreferrer">every release</a>.`],
+      ['Do I need to install anything?', `Not to start. The whole game runs through chat messages - WhatsApp or Telegram, same account either way. The Android app is optional and plays the same character, so you can move between them whenever you want: <a href="${attr(APP_APK_URL)}" target="_blank" rel="noopener noreferrer" download>download the APK</a>.`],
       ['Is it free?', `Yes. Premium and gems are optional and only add cosmetics, boosts and battle-pass rewards.`],
       ['How do I sign in here?', "Enter your WhatsApp number and the bot DMs you a 6-digit code from its own number. You'll need to have messaged the bot at least once first."],
       ['Can I play in a group chat?', `Yes - most commands work in groups. Use <code>${esc(prefix)}menu</code> to see what's available.`],

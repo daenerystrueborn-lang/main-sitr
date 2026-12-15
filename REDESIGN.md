@@ -57,13 +57,7 @@ third hero action under each platform tab. All of them read **one** constant,
 The markup carries the same URL as a plain `href` so the download still works
 with scripting off, which means **changing the file means changing two things**:
 the constant and the `href`s in `index.html` (the frontend check does not
-compare them). `[data-releases]` points at the GitHub releases page, which is
-history and notes; the Drive file is the current build.
-
-Use `drive.usercontent.google.com/download?...&confirm=t`, not
-`drive.google.com/uc?export=download`. The `uc` endpoint answers with Google's
-"can't scan this file for viruses" HTML interstitial for anything it considers
-large, so the visitor gets a page instead of an APK.
+compare them). The current signed APK is hosted on MediaFire.
 
 ## Libraries
 
