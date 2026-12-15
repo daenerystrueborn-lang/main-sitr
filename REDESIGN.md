@@ -158,24 +158,11 @@ drawn at 1em with `stroke: currentColor`. No emoji, no dingbats, no icon font:
 * `scripts/check-frontend.mjs` fails on any pictograph left in the markup,
   stylesheets or JS (comments and `showdown.js`'s Pokémon `♀`/`♂` excepted).
 
-## Boot cover + route cue
+## Loading feedback
 
-Two suns, one shape:
-
-* **`#bootSun`** covers the page from the first frame until the first route has
-  content in the DOM. It is `hidden` in the markup and a one-line script takes
-  it off, so a browser without scripting never gets a panel it can't dismiss.
-  `app.js` lifts it with `markReady()` (called the moment `route.load()` has
-  painted its skeletons - not when the fetch resolves), and the `<head>` script
-  lifts it on its own timers at 3s and 6s in case boot dies. A cover that
-  outlives a broken boot blanks the whole site, which is the one failure mode
-  worth spending three lines of fail-safe on.
-* **`#routeSun`** is the same mark, small, under the nav during every route
-  change. It is `pointer-events: none`, and `app.js` holds it on screen for a
-  minimum 340ms so an instantly-cached page still reads as a tap that landed
-  rather than a one-frame glitch.
-
-Both are frozen under `prefers-reduced-motion` and in `html.perf-lite`.
+There is no full-screen boot cover or decorative route spinner. The page shell
+shows immediately on re-entry; data-backed views use their own in-place
+placeholders while requests are actually in flight.
 
 ## Performance budget
 

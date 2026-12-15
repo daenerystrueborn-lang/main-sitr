@@ -3,20 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Sets html.js before the stylesheet is applied, so scroll-reveal elements
-     start hidden on the very first paint instead of flashing in and then
-     being hidden once the module boots. If scripting is off this never runs
-     and every .reveal simply stays visible - see the .reveal rules.
-
-     The timer is the fail-safe for the other way this can break. `.js` is
-     what hides every .reveal until it scrolls in, and ONLY initMotion()
-     (assets/js/ui.js, called from boot()) ever un-hides them. If that module
-     doesn't run - syntax error, blocked script, dead network, an exception
-     earlier in boot() - nothing would ever remove the hidden state and the
-     entire page would sit at opacity 0. app.js shipped with an unbalanced
-     brace once already, so this is not hypothetical. If nothing has claimed
-     the motion layer a few seconds in, fall back to the scripting-off
-     styling, where .reveal is plainly visible. -->
+<!-- Enables scroll-reveal styling before the first paint. If scripting is
+     off, this never runs and every .reveal stays visible. A short watchdog
+     below restores that same visible fallback if the motion code fails. -->
 <script>
   (function () {
     var d = document.documentElement
@@ -95,18 +84,10 @@
     }
 
     setTimeout(function () {
-      if (d.classList.contains('js-motion')) return   // initMotion() ran; all good
+      if (d.classList.contains('js-motion')) return
       d.classList.remove('js')
-      d.dataset.motionFailed = '1'                    // stops a very late boot re-hiding everything
-      d.classList.add('is-ready')                     // and lift the boot cover: no motion layer means no boot
+      d.dataset.motionFailed = '1'
     }, 3000)
-
-    /* The boot cover's own fail-safe. `is-ready` is what hides it, and only
-       app.js sets it on the happy path; if that script 404s, throws, or hangs
-       on a request that never settles, this is what stops the sun from being
-       the last thing a visitor ever sees. Deliberately late: long enough that
-       a slow phone on a slow network still gets the real thing. */
-    setTimeout(function () { d.classList.add('is-ready') }, 6000)
   })()
 </script>
 <title>Home</title>
@@ -151,19 +132,6 @@
 </head>
 <body>
 
-<!-- ===== BOOT COVER =====
-     The sun, on the very first frame, while app.js parses and the first route
-     paints. `hidden` until the one-line script under it takes it off, so a
-     browser with scripting off - or one where the stylesheet never arrives -
-     never gets a full-screen panel it cannot dismiss. app.js lifts it through
-     markReady() as soon as the first page has content, and the fail-safe
-     timers in <head> lift it too if boot dies. -->
-<div class="boot-sun" id="bootSun" hidden aria-hidden="true">
-  <span class="boot-sun-halo"></span>
-  <svg class="boot-sun-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
-</div>
-<script>document.getElementById('bootSun').hidden = false</script>
-
 <!-- ===== MOTION CHROME =====
      Fixed, non-interactive layers. They are the first things in the body so
      no card or hero can end up painted over them. `pointer-events:none` on
@@ -171,13 +139,6 @@
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 <canvas class="fx-spark" aria-hidden="true"></canvas>
 <div class="fx-grain" aria-hidden="true"></div>
-<!-- The route cue: the same sun, small, while a page is being fetched.
-     app.js shows it on every navigation and takes it down when the page is
-     painted (with a minimum on-screen beat so an instant route still reads as
-     a change). Decorative - nothing here is announced. -->
-<div class="route-sun" id="routeSun" aria-hidden="true">
-  <svg class="route-sun-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
-</div>
 <div class="fx-cursor" aria-hidden="true">
   <span class="fx-cursor-ring"></span>
   <span class="fx-cursor-dot"></span>

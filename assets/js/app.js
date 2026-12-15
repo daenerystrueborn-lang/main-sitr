@@ -128,49 +128,7 @@ function parseHash() {
 
 let current = null
 
-/* ───────────────────────── boot cover + route cue ────────────────────── */
-
-/**
- * Lifts the sun cover in index.html.
- *
- * The cover is in the markup so it paints on the first frame, before a byte of
- * app.js has run; this is the only place that takes it down, and it is called
- * the moment the first route has something in the DOM to show. The inline
- * script in <head> also calls it on a timer, because a cover that outlives a
- * broken boot would blank the entire site.
- */
-function markReady() {
-  document.documentElement.classList.add('is-ready')
-}
-
-/**
- * The small sun that spins while a route is being fetched.
- *
- * Two rules keep it from being noise: it never blocks a click (the pill is
- * `pointer-events:none` and floats over the page), and it stays up for a
- * minimum beat even when the route resolves instantly - otherwise a cached
- * page would flash it for a single frame, which reads as a glitch rather than
- * as "your tap landed".
- */
-const routeSun = { el: null, shownAt: 0, timer: 0, MIN: 340 }
-
-function showRouteSun() {
-  routeSun.el ??= $('#routeSun')
-  if (!routeSun.el) return
-  clearTimeout(routeSun.timer)
-  routeSun.shownAt = performance.now()
-  routeSun.el.classList.add('is-on')
-}
-
-function hideRouteSun() {
-  if (!routeSun.el) return
-  const held = performance.now() - routeSun.shownAt
-  clearTimeout(routeSun.timer)
-  routeSun.timer = setTimeout(
-    () => routeSun.el?.classList.remove('is-on'),
-    Math.max(0, routeSun.MIN - held),
-  )
-}
+/* ──────────────────────────────── routing ─────────────────────────────── */
 
 async function render() {
   let name = parseHash()
@@ -221,25 +179,18 @@ async function render() {
   closeDrawer()
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' })
 
-  showRouteSun()
   if (route.load && !loaded.has(name)) {
     loaded.add(name)
     try {
-      // Not awaited yet on purpose: every load() paints its skeletons before
-      // its first await, so by the next line the page has something in it and
-      // the boot cover can go. Waiting for the fetch instead would hold the
-      // whole screen hostage to the slowest endpoint.
+      // Not awaited yet on purpose: each load() can paint its own placeholder
+      // before its first await, so route navigation never blocks the shell.
       const pending = route.load()
-      markReady()
       await pending
     } catch (err) {
       loaded.delete(name)
       reportError(err)
     }
-  } else {
-    markReady()
   }
-  hideRouteSun()
 }
 
 /** Where to land after a successful sign-in. */
