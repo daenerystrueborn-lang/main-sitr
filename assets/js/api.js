@@ -14,22 +14,108 @@
  * Override the target without editing this file by setting
  * `window.ASTRAL_API_BASE` before this script loads, or by adding
  * `?api=https://host` to the URL once (it's remembered) - handy for pointing a
- * preview deploy at a local bot.
+ * preview deploy at a local bot. The query-string form only accepts hosts on
+ * KNOWN_API_HOSTS or loopback, because a link is not a trusted instruction:
+ * see the note on that list below.
  */
 
 const DEFAULT_BASE = 'https://astral-bot-production-afb0.up.railway.app'
 const TOKEN_KEY = 'astral:token'
 
+/* ───────────────── who we are willing to send a session to ─────────────────
+ *
+ * `?api=https://…` is a nice convenience for previewing against another bot,
+ * but the value comes from the URL bar, so any link is an instruction. A
+ * visitor sent `https://<site>/?api=https://attacker.example` would have had
+ * every authenticated request - and the bearer token in the Authorization
+ * header - delivered to that host by their own browser, and the target was
+ * remembered in localStorage for the visit after that. That is session theft
+ * with no exploit needed, so the override is now honoured only for hosts on
+ * this list. Anything else falls through to DEFAULT_BASE and changes nothing.
+ *
+ * A deploy on another host adds itself here AND to `connect-src` in
+ * vercel.json (CSP) - see SECURITY.md.
+ */
+const KNOWN_API_HOSTS = new Set([
+  'astral-bot-production-afb0.up.railway.app',
+  'animeastral.qzz.io',
+  'play.astral.qzz.io',
+])
+
+/* Only the ImgBB upload proxy, which receives image bytes and nothing else. */
+const KNOWN_IMGBB_HOSTS = new Set([
+  'proxy-astral-api-image.vercel.app',
+  'astral-imgbb-proxy.vercel.app',
+])
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
+
+const isLoopback = (hostname) =>
+  LOOPBACK_HOSTS.has(hostname) || hostname.endsWith('.localhost')
+
+/** Hosts a fork can add at runtime, before this module loads. Code-set, so it
+ *  is a build decision rather than something a link can carry. */
+function extraHosts() {
+  const extra = window.ASTRAL_EXTRA_HOSTS
+  return Array.isArray(extra) ? extra.map((h) => String(h).toLowerCase()) : []
+}
+
+/**
+ * Transport-only check, for a base that code we ship chose (config.js in the
+ * mobile bundle): https, or http to loopback, and no credentials in the URL.
+ * There is no host allowlist because nothing in a link can set this.
+ */
+function trustedTransport(raw) {
+  const value = String(raw || '').trim()
+  if (!value) return ''
+  let url
+  try { url = new URL(value) } catch { return '' }
+  if (url.username || url.password) return ''
+  if (url.protocol !== 'https:' && !(isLoopback(url.hostname.toLowerCase()) && url.protocol === 'http:')) return ''
+  return `${url.origin}${url.pathname}`.replace(/\/+$/, '')
+}
+
+/**
+ * A base URL, but only one we already trust: https on a known host, or plain
+ * http to loopback for a bot running on the same machine. Returns '' for
+ * everything else, which callers read as "no override".
+ *
+ * A path prefix is kept (`https://host/bot-v2` still works); query and hash
+ * are not part of a base and are dropped along with any credentials.
+ */
+function trustedBase(raw, knownHosts) {
+  const url = trustedTransport(raw)
+  if (!url) return ''
+  const hostname = new URL(url).hostname.toLowerCase()
+  if (isLoopback(hostname) || knownHosts.has(hostname) || extraHosts().includes(hostname)) return url
+  return ''
+}
+
 function resolveBase() {
   const fromQuery = new URLSearchParams(location.search).get('api')
   if (fromQuery) {
-    try { localStorage.setItem('astral:api', fromQuery) } catch {}
-    return fromQuery.replace(/\/+$/, '')
+    const trusted = trustedBase(fromQuery, KNOWN_API_HOSTS)
+    if (trusted) {
+      try { localStorage.setItem('astral:api', trusted) } catch {}
+      return trusted
+    }
+    // Not a host we know. Leave no trace of it, and drop any stale copy a
+    // previous visit to a crafted link may have left behind.
+    try { localStorage.removeItem('astral:api') } catch {}
   }
-  if (window.ASTRAL_API_BASE) return String(window.ASTRAL_API_BASE).replace(/\/+$/, '')
+  // Set by code we ship (config.js in the mobile bundle), not by the URL bar,
+  // so it needs no host allowlist - just a transport check.
+  if (window.ASTRAL_API_BASE) {
+    const configured = trustedTransport(window.ASTRAL_API_BASE)
+    if (configured) return configured
+  }
   try {
     const saved = localStorage.getItem('astral:api')
-    if (saved) return saved.replace(/\/+$/, '')
+    if (saved) {
+      const trusted = trustedBase(saved, KNOWN_API_HOSTS)
+      if (trusted) return trusted
+      localStorage.removeItem('astral:api') // poisoned before this shipped
+    }
   } catch {}
   // Bot and site on the same host (local dev) - same-origin, no base needed.
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return ''
@@ -68,17 +154,29 @@ export function pokemonImageUrl(dexId, { variant = 'artwork', shiny = false } = 
  * this file or anywhere else in the frontend; it stays server-side in that
  * proxy's environment variables. Override with `window.ASTRAL_IMGBB_PROXY`
  * or `?imgbbProxy=https://host` (remembered the same way ?api= is).
+ *
+ * Same rule as resolveBase: the query parameter is the one a link can carry,
+ * so it is limited to KNOWN_IMGBB_HOSTS. An unknown host would otherwise get
+ * every image a visitor uploads, straight from their browser.
  */
 function resolveImgbbProxyBase() {
   const fromQuery = new URLSearchParams(location.search).get('imgbbProxy')
   if (fromQuery) {
-    try { localStorage.setItem('astral:imgbbProxy', fromQuery) } catch {}
-    return fromQuery.replace(/\/+$/, '')
+    const trusted = trustedBase(fromQuery, KNOWN_IMGBB_HOSTS)
+    if (trusted) {
+      try { localStorage.setItem('astral:imgbbProxy', trusted) } catch {}
+      return trusted
+    }
+    try { localStorage.removeItem('astral:imgbbProxy') } catch {}
   }
-  if (window.ASTRAL_IMGBB_PROXY) return String(window.ASTRAL_IMGBB_PROXY).replace(/\/+$/, '')
+  if (window.ASTRAL_IMGBB_PROXY) return trustedTransport(window.ASTRAL_IMGBB_PROXY)
   try {
     const saved = localStorage.getItem('astral:imgbbProxy')
-    if (saved) return saved.replace(/\/+$/, '')
+    if (saved) {
+      const trusted = trustedBase(saved, KNOWN_IMGBB_HOSTS)
+      if (trusted) return trusted
+      localStorage.removeItem('astral:imgbbProxy')
+    }
   } catch {}
   // Fill in your deployed proxy's URL here once it's live, e.g.
   // 'https://astral-imgbb-proxy.vercel.app'

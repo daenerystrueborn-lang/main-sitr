@@ -29,6 +29,9 @@ const STYLESHEETS = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"
   .filter((href) => !/^https?:/i.test(href))
 const css = STYLESHEETS.map((href) => read(href.startsWith('/') ? href.slice(1) : href)).join('\n')
 const js = {
+  // The pre-paint head script, moved out of index.html so the CSP can forbid
+  // inline scripts. It still owns the lite-mode decision checked in §8.
+  'assets/js/boot.js': read('assets/js/boot.js'),
   'assets/js/api.js': read('assets/js/api.js'),
   'assets/js/ui.js': read('assets/js/ui.js'),
   'assets/js/items.js': read('assets/js/items.js'),
@@ -264,16 +267,84 @@ try {
   fail(`vercel.json could not be parsed: ${err.message}`)
 }
 
-/* ── 8. lite mode keeps its two ends connected ──────────────────────────
+/* ── 8. the page ships a policy it can actually enforce ──────────────────
+   A CSP with 'unsafe-inline' in script-src stops almost nothing, and it is
+   exactly what an inline <script> or an on*= attribute in the markup forces
+   you to add. So the two are checked together: the policy is read out of
+   vercel.json, and the markup is checked for anything that would have needed
+   the exemption. The head script lives in assets/js/boot.js for this reason.
+
+   connect-src is checked against the hosts api.js is willing to talk to, so
+   adding an API host in one place and forgetting the other is a local error
+   instead of a blank page in production. */
+
+const security = (() => {
+  try {
+    const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'))
+    const header = (vercel.headers ?? [])
+      .flatMap((h) => h.headers ?? [])
+      .find((h) => String(h.key).toLowerCase() === 'content-security-policy')
+    return header?.value ?? ''
+  } catch { return '' }
+})()
+
+const directives = Object.fromEntries(
+  security.split(';').map((d) => d.trim()).filter(Boolean).map((d) => {
+    const [name, ...values] = d.split(/\s+/)
+    return [name.toLowerCase(), values]
+  }),
+)
+
+if (!security) {
+  fail('vercel.json must send a Content-Security-Policy header')
+} else {
+  const scriptSrc = directives['script-src'] ?? directives['default-src'] ?? []
+  const weak = scriptSrc.filter((v) => /^'unsafe-(inline|eval)'$/i.test(v))
+  if (!scriptSrc.length) fail('the CSP sets neither script-src nor default-src')
+  else if (weak.length) fail(`CSP script-src allows ${weak.join(', ')} - an injected script would still run`)
+  else ok(`CSP restricts script-src to ${scriptSrc.join(' ')}`)
+}
+
+// Comments are stripped first: both files quote the attributes that were
+// removed, and a match inside prose is not an exemption the browser sees.
+const markup = html.replace(/<!--[\s\S]*?-->/g, '')
+const inlineScripts = [...markup.matchAll(/<script(?![^>]*\bsrc=)[^>]*>/gi)]
+const inlineHandlers = [...markup.matchAll(/\son(?:click|dblclick|load|error|change|input|submit|focus|blur|key[a-z]+|mouse[a-z]+|touch[a-z]+|pointer[a-z]+)\s*=/gi)]
+if (inlineScripts.length) fail(`inline <script> in the markup forces 'unsafe-inline': ${inlineScripts.length} found`)
+if (inlineHandlers.length) fail(`inline on*= handlers in the markup force 'unsafe-inline': ${inlineHandlers.length} found`)
+if (!inlineScripts.length && !inlineHandlers.length)
+  ok('no inline scripts or event handlers in the markup')
+if (!/<script src="assets\/js\/boot\.js"><\/script>/.test(markup))
+  fail('the pre-paint head script must load from assets/js/boot.js')
+
+// The one URL parameter a link can carry is the API host, and it is gated by
+// an allowlist (see SECURITY.md). Both halves are asserted: the list exists,
+// and every entry of it is reachable under the CSP that ships beside it.
+const apiSource = js['assets/js/api.js']
+const allowedBlock = apiSource.match(/const KNOWN_API_HOSTS = new Set\(\[([\s\S]*?)\]\)/)?.[1] ?? ''
+const allowedHosts = [...allowedBlock.matchAll(/'([^']+)'/g)].map((m) => m[1])
+const gatedQuery = /trustedBase\(fromQuery, KNOWN_API_HOSTS\)/.test(apiSource)
+const gatedSaved = /trustedBase\(saved, KNOWN_API_HOSTS\)/.test(apiSource)
+if (!allowedHosts.length || !gatedQuery || !gatedSaved) {
+  fail('?api= and the remembered astral:api value must be validated against KNOWN_API_HOSTS')
+} else {
+  ok(`?api= only accepts ${allowedHosts.length} allowlisted hosts (and loopback)`)
+  const connectSrc = directives['connect-src'] ?? directives['default-src'] ?? []
+  const unreachable = allowedHosts.filter((h) => !connectSrc.includes(`https://${h}`))
+  if (unreachable.length) fail(`CSP connect-src is missing allowlisted API hosts: ${unreachable.join(', ')}`)
+  else ok('every allowlisted API host is reachable under connect-src')
+}
+
+/* ── 9. lite mode keeps its two ends connected ──────────────────────────
    The performance layer is split by necessity: the decision is made in the
-   inline <head> script, the styling is in redesign.css §15, and the effects
-   are gated in fx.js. Each half is useless on its own - a class nothing
-   styles is a no-op, a stylesheet waiting on a class nothing sets is dead
-   weight - so the three are checked together. */
+   pre-paint head script (assets/js/boot.js), the styling is in redesign.css
+   §15, and the effects are gated in fx.js. Each half is useless on its own -
+   a class nothing styles is a no-op, a stylesheet waiting on a class nothing
+   sets is dead weight - so the three are checked together. */
 
 const perfCss = /html\.perf-lite/.test(css)
 const perfJs = /const lite = doc\.classList\.contains\('perf-lite'\)/.test(js['assets/js/fx.js'])
-const perfHead = /classList\.add\('perf-lite'\)/.test(html)
+const perfHead = /classList\.add\('perf-lite'\)/.test(js['assets/js/boot.js'])
 if (!perfCss || !perfJs || !perfHead) {
   fail(`lite mode is not wired end to end (head:${perfHead} css:${perfCss} fx.js:${perfJs})`)
 } else {

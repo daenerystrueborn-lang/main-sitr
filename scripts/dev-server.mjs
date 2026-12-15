@@ -3,9 +3,15 @@
  *
  * `npx serve` can't be launched from a path containing a space on this box,
  * and there's no python on it either, so this stands in: plain node, no
- * install step. It mirrors the two vercel.json behaviours that actually
- * affect how the page renders locally - real files win, and anything else
- * falls back to index.html so the hash router still boots on a deep link.
+ * install step. It mirrors the vercel.json behaviours that actually affect
+ * how the page behaves locally - real files win, anything else falls back to
+ * index.html so the hash router still boots on a deep link, and the catch-all
+ * security headers (the Content-Security-Policy above all) are sent here too.
+ *
+ * Sending the CSP locally is the point: a rule that breaks the page breaks it
+ * on this server first, where the console is already open, instead of on the
+ * deploy. Everything else in `headers` is cache configuration and is left to
+ * Vercel.
  */
 import http from 'http'
 import fs from 'fs'
@@ -18,6 +24,20 @@ const botImageProxy = require('../api/bot-proxy.js')
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = Number(process.env.PORT) || 4321
+
+const SECURITY_HEADERS = (() => {
+  try {
+    const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'))
+    const catchAll = (vercel.headers ?? []).find((h) => h.source === '/(.*)')
+    return Object.fromEntries(
+      (catchAll?.headers ?? [])
+        .filter((h) => /^(content-security-policy|cross-origin-opener-policy)$/i.test(h.key))
+        .map((h) => [h.key, h.value]),
+    )
+  } catch {
+    return {}
+  }
+})()
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -53,6 +73,7 @@ http.createServer((req, res) => {
 
   const body = fs.readFileSync(file)
   res.writeHead(200, {
+    ...SECURITY_HEADERS,
     'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
     'Cache-Control': 'no-store',
   })
