@@ -282,15 +282,6 @@ html.scroll-locked,html.scroll-locked body{overflow:hidden;}
   border-color:rgb(212 175 55 / 55%);
   box-shadow:0 8px 24px -14px rgb(212 175 55 / 80%);
 }
-.brand-mark{position:relative;}
-.brand-mark::after{
-  content:"";position:absolute;inset:-8px;border-radius:50%;
-  background:radial-gradient(circle,rgb(212 175 55 / 30%),transparent 68%);
-  opacity:0;transition:opacity .4s var(--ease-out);
-}
-.brand:hover .brand-mark::after{opacity:1;}
-.brand-mark .icon{transition:transform .8s var(--ease-out);}
-.brand:hover .brand-mark .icon{transform:rotate(90deg);}
 
 /* Drawer + notification panel: opaque, deeper shadow, springier open.
    These two are the only surfaces that sit directly over a page, and the page
