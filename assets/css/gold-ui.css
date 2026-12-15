@@ -938,13 +938,34 @@ input.ck[type="checkbox"]:checked::after{
   text-shadow:none;
 }
 .brand .brand-name{
-  color:var(--gu-ink);
-  font-family:var(--gu-display);
-  font-size:20px;
+  position:relative;
+  display:inline-block;
+  padding-bottom:4px;
+  background:linear-gradient(112deg,#fff4c8 0%,#f5dc8b 24%,#dcae3c 58%,#ffe6a1 82%,#b77e20 100%);
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:var(--gold1);
+  filter:drop-shadow(0 0 10px rgb(221 174 60 / 20%));
+  font-family:'Space Grotesk',var(--gu-display);
+  font-size:21px;
   font-weight:800;
   line-height:1;
   letter-spacing:.12em;
   text-transform:uppercase;
+}
+.brand .brand-name::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:16%;
+  bottom:0;
+  height:1px;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--gold1),rgb(221 174 60 / 5%));
+}
+.brand:hover .brand-name{
+  filter:drop-shadow(0 0 13px rgb(221 174 60 / 36%));
 }
 
 .icon-btn,
