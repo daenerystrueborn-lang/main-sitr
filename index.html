@@ -5,91 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Enables scroll-reveal styling before the first paint. If scripting is
      off, this never runs and every .reveal stays visible. A short watchdog
-     below restores that same visible fallback if the motion code fails. -->
-<script>
-  (function () {
-    var d = document.documentElement
-    d.classList.add('js')
-
-    /* ── lite mode, decided before the first paint ──────────────────────
-       Everything here has to be answered now, not from app.js: a class
-       added after boot would paint the full design once, then drop it,
-       and the drop is more jarring than never showing it.
-
-       What "lite" turns off is in assets/css/redesign.css §15 and
-       assets/js/fx.js: the backdrop blurs on the fixed chrome, the
-       full-screen blended grain layer, the pointer-tracked cursor, the
-       animated hero canvas, smooth-scroll interpolation, and all 160KB
-       of GSAP + Lenis. Layout, colour, type and every route are
-       identical - it is the same site without the GPU bill.
-
-       The default is "am I on a phone or a weak machine", because that is
-       who this site is for. Settings → This device overrides it either
-       way, and the override wins. */
-    function autoLite() {
-      var mq = function (q) {
-        try { return window.matchMedia(q).matches } catch (e) { return false }
-      }
-      var c = navigator.connection || {}
-      return !!(
-        mq('(max-width: 760px)') ||
-        mq('(hover: none) and (pointer: coarse)') ||
-        c.saveData === true ||
-        /(^|-)2g$|(^|-)3g$/.test(c.effectiveType || '') ||
-        (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4) ||
-        (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
-      )
-    }
-
-    var lite = autoLite()
-    try {
-      var saved = JSON.parse(localStorage.getItem('astral:prefs') || '{}')
-      if (saved && typeof saved.perfLite === 'boolean') lite = saved.perfLite
-    } catch (e) { /* private mode, or someone edited the value by hand */ }
-
-    if (lite) d.classList.add('perf-lite')
-    // Read by app.js for the switch state, so there is exactly one answer
-    // to "are we in lite mode" on the page.
-    window.__astralPerf = { lite: lite }
-
-    /* GSAP + plugins, vendored (see NOTICE.md in assets/vendor — no CDN, so a
-       blocked third-party request can't take the animations down). In lite
-       mode none of it is fetched: those three files are most of this site's
-       JavaScript, and a phone that never runs them should never pay for them.
-
-       `async = false` is what keeps the insertion order — GSAP first, then
-       the two plugins that register themselves onto it. A dynamically
-       inserted script is otherwise async and could land in any order. */
-    if (!lite) {
-      var vendors = [
-        'assets/vendor/gsap/gsap.min.js',
-        'assets/vendor/gsap/ScrollTrigger.min.js',
-        'assets/vendor/gsap/SplitText.min.js',
-      ]
-      for (var i = 0; i < vendors.length; i++) {
-        var v = document.createElement('script')
-        v.src = vendors[i]
-        v.async = false
-        document.head.appendChild(v)
-      }
-
-      /* Lenis is a dynamic import in fx.js (so lite mode never fetches it at
-         all), which means the browser would not see the file until fx.js had
-         already run and asked for it. This hint starts the download now, in
-         parallel with the stylesheets, so the import resolves from cache. */
-      var pre = document.createElement('link')
-      pre.rel = 'modulepreload'
-      pre.href = 'assets/vendor/lenis/lenis.mjs'
-      document.head.appendChild(pre)
-    }
-
-    setTimeout(function () {
-      if (d.classList.contains('js-motion')) return
-      d.classList.remove('js')
-      d.dataset.motionFailed = '1'
-    }, 3000)
-  })()
-</script>
+     in the same file restores that same visible fallback if the motion code
+     fails. It is a classic script rather than an inline one so the site can
+     ship a CSP with no 'unsafe-inline' in script-src (see SECURITY.md). -->
+<script src="assets/js/boot.js"></script>
 <title>Home</title>
 <meta name="description" content="Dungeons, cards, and companions - built for WhatsApp and Telegram. Climb the floors, top the boards, forge a legend.">
 <meta name="theme-color" content="#000000">
@@ -106,9 +25,8 @@
      paint anything — on a phone that is often the longest single wait on the
      page. Preloading it keeps the download (and `display=swap` keeps the text
      visible in the fallback face), but render no longer waits for Google. -->
-<link rel="preload" as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
-      onload="this.rel='stylesheet'">
+<link rel="preload" as="style" data-async-style
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap">
 <noscript>
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -386,12 +304,12 @@
         <article class="home-group-card reveal">
           <div class="home-group-thumb">
             <!-- The group art is a remote URL, so it is written to fail quietly:
-                 onload hides the monogram under it, onerror removes the <img>
+                 boot.js hides the monogram under a loaded one and removes a failed <img>
                  so the monogram is what is left - never a broken-image glyph in
                  the middle of the home page, and never a stray line of initials
                  under a picture that did load. -->
             <img src="https://i.postimg.cc/wTbQvJ57/(2)-zhu-ye-Twitter.jpg" alt="" loading="lazy" decoding="async"
-                 referrerpolicy="no-referrer" onload="this.parentNode.dataset.art=''" onerror="this.remove()">
+                 referrerpolicy="no-referrer" data-art-probe>
             <span class="home-group-mark" aria-hidden="true">AL</span>
           </div>
           <div class="home-group-content">
@@ -406,12 +324,12 @@
         <article class="home-group-card reveal">
           <div class="home-group-thumb">
             <!-- The group art is a remote URL, so it is written to fail quietly:
-                 onload hides the monogram under it, onerror removes the <img>
+                 boot.js hides the monogram under a loaded one and removes a failed <img>
                  so the monogram is what is left - never a broken-image glyph in
                  the middle of the home page, and never a stray line of initials
                  under a picture that did load. -->
             <img src="https://i.postimg.cc/15Yrt60R/raven-icon.jpg" alt="" loading="lazy" decoding="async"
-                 referrerpolicy="no-referrer" onload="this.parentNode.dataset.art=''" onerror="this.remove()">
+                 referrerpolicy="no-referrer" data-art-probe>
             <span class="home-group-mark" aria-hidden="true">SP</span>
           </div>
           <div class="home-group-content">
@@ -426,12 +344,12 @@
         <article class="home-group-card reveal">
           <div class="home-group-thumb">
             <!-- The group art is a remote URL, so it is written to fail quietly:
-                 onload hides the monogram under it, onerror removes the <img>
+                 boot.js hides the monogram under a loaded one and removes a failed <img>
                  so the monogram is what is left - never a broken-image glyph in
                  the middle of the home page, and never a stray line of initials
                  under a picture that did load. -->
             <img src="https://i.postimg.cc/tCmNTPdp/Zankou-and-Blackbird-NTE.jpg" alt="" loading="lazy" decoding="async"
-                 referrerpolicy="no-referrer" onload="this.parentNode.dataset.art=''" onerror="this.remove()">
+                 referrerpolicy="no-referrer" data-art-probe>
             <span class="home-group-mark" aria-hidden="true">EG</span>
           </div>
           <div class="home-group-content">

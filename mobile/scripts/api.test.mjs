@@ -6,20 +6,30 @@ import test from 'node:test'
 
 // Exercise the exact shared client source that the mobile bundler consumes.
 const original = fs.readFileSync(new URL('../../assets/js/api.js', import.meta.url), 'utf8')
-function client(respond) {
+function client(respond, options = {}) {
+  const {
+    search = '',
+    hostname = 'preview.e2b.app',
+    apiBase = 'https://configured-bot.example',
+    stored = null,
+  } = options
   const calls = [], saved = new Map()
+  if (stored) saved.set('astral:api', stored)
+  // `URL` belongs in here: it is a browser global (and the only thing that can
+  // parse an https origin), so a harness without it tests a browser that does
+  // not exist.
   const context = vm.createContext({
-    window: { ASTRAL_API_BASE: 'https://configured-bot.example' },
-    location: { search: '', hostname: 'preview.e2b.app' }, URLSearchParams,
+    window: apiBase ? { ASTRAL_API_BASE: apiBase } : {},
+    location: { search, hostname }, URL, URLSearchParams,
     localStorage: { getItem: k => saved.get(k), setItem: (k, v) => saved.set(k, v), removeItem: k => saved.delete(k) },
     crypto: webcrypto, Uint8Array, AbortController, setTimeout, clearTimeout,
     fetch: async (url, options) => {
       calls.push({ url, options })
       const response = respond(url, options)
-      return { ok: response.status < 400, status: response.status, text: async () => JSON.stringify(response.body) }
+      return { ok: response.status < 400, status: response.status, text: async () => JSON.stringify(response.body), json: async () => response.body }
     },
   })
-  vm.runInContext(original.replace(/export /g, '') + '\nthis.client = { api, getToken, onAuthLost };', context)
+  vm.runInContext(original.replace(/export /g, '') + '\nthis.client = { api, getToken, onAuthLost, uploadToImgbb, IMGBB_PROXY_BASE };', context)
   return { ...context.client, calls, saved }
 }
 
@@ -86,4 +96,47 @@ test('app API uses exact encoded stable IDs, versioned action bodies, and no gue
   assert.equal(requests[3].path, '/dungeon-runs/dr_1/actions')
   assert.equal(requests[3].options.body.expectedVersion, 9)
   for (const name of ['upgrade', 'quickClear', 'autoBattle', 'pause', 'resume', 'webhook']) assert.equal(api[name], undefined)
+})
+
+/* ── the one URL parameter a link can carry ──────────────────────────────
+ * `?api=` selects where the session token is sent, and it used to be honoured
+ * for any host, then remembered in localStorage. A crafted link was therefore
+ * enough to have a visitor's next request - bearer token included - posted to
+ * whoever wrote the link. These hold the fix in place. */
+
+test('a crafted ?api= link cannot move a session to somebody else\'s host', async () => {
+  const { api, calls, saved } = client(
+    () => ({ status: 200, body: {} }),
+    { search: '?api=https://attacker.example', apiBase: null },
+  )
+  await api.buyItem('helm', 1)
+  assert.ok(calls[0].url.startsWith('https://astral-bot-production-afb0.up.railway.app/api/'))
+  assert.equal(saved.get('astral:api'), undefined)
+})
+
+test('a poisoned astral:api value from an earlier visit is dropped, not used', async () => {
+  const { api, calls, saved } = client(
+    () => ({ status: 200, body: {} }),
+    { apiBase: null, stored: 'https://attacker.example' },
+  )
+  await api.buyItem('helm', 1)
+  assert.ok(calls[0].url.startsWith('https://astral-bot-production-afb0.up.railway.app/api/'))
+  assert.equal(saved.get('astral:api'), undefined)
+})
+
+test('an allowlisted ?api= host and a local bot are both still honoured', async () => {
+  const hosted = client(() => ({ status: 200, body: {} }), { search: '?api=https://play.astral.qzz.io', apiBase: null })
+  await hosted.api.buyItem('helm', 1)
+  assert.ok(hosted.calls[0].url.startsWith('https://play.astral.qzz.io/api/'))
+
+  const local = client(() => ({ status: 200, body: {} }), { search: '?api=http://localhost:3000', apiBase: null })
+  await local.api.buyItem('helm', 1)
+  assert.ok(local.calls[0].url.startsWith('http://localhost:3000/api/'))
+})
+
+test('?imgbbProxy= is held to its own allowlist, so uploads cannot be redirected', async () => {
+  const bad = client(() => ({ status: 200, body: { url: 'https://i.ibb.co/x/y.jpg' } }), { search: '?imgbbProxy=https://attacker.example' })
+  assert.equal(bad.IMGBB_PROXY_BASE, 'https://proxy-astral-api-image.vercel.app')
+  await bad.uploadToImgbb('data:image/png;base64,AA', 'pfp')
+  assert.ok(bad.calls[0].url.startsWith('https://proxy-astral-api-image.vercel.app/api/upload'))
 })
